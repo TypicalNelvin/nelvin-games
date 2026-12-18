@@ -4,9 +4,10 @@ const AV=window.NG_AVATAR;
 
 // ---------- games list: add new games here ----------
 const GAMES=[
+  {id:'guys',name:'Nelvin Guys',sub:'Race 19 others to the crown',url:'guys/',cover:'guys/cover.jpg'},
   {id:'surfers',name:'Nelvin Surfers',sub:'Dodge cars, grab coins',url:'surfers/',cover:'surfers/cover.jpg'},
 ];
-const SOON=4; // "coming soon" placeholder tiles
+const SOON=3; // "coming soon" placeholder tiles
 
 const CFG={apiKey:"AIzaSyD-8JjmOMX7tpdKqsgCJc8B_Gdi0TzYqpA",authDomain:"nelvin-f41a5.firebaseapp.com",projectId:"nelvin-f41a5",
   storageBucket:"nelvin-f41a5.firebasestorage.app",messagingSenderId:"691809038225",appId:"1:691809038225:web:910d821dfafbedeaa3f430"};

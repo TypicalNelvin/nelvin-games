@@ -67,7 +67,8 @@ const MC={};const M=c=>MC[c]||(MC[c]=new T.MeshToonMaterial({color:c,gradientMap
 const MBC={};const MB=c=>MBC[c]||(MBC[c]=new T.MeshBasicMaterial({color:c}));
 const OUT=new T.MeshBasicMaterial({color:0x15141c,side:T.BackSide});
 function mesh(g,m,x=0,y=0,z=0){const o=new T.Mesh(g,m);o.position.set(x,y,z);return o;}
-function outline(m,t=0.028){const g=m.geometry;if(!g.boundingBox)g.computeBoundingBox();const s=new T.Vector3();g.boundingBox.getSize(s);
+let LITE=false;
+function outline(m,t=0.028){if(LITE)return m;const g=m.geometry;if(!g.boundingBox)g.computeBoundingBox();const s=new T.Vector3();g.boundingBox.getSize(s);
   const o=new T.Mesh(g,OUT);o.scale.set(s.x>0.01?(s.x+2*t)/s.x:1,s.y>0.01?(s.y+2*t)/s.y:1,s.z>0.01?(s.z+2*t)/s.z:1);m.add(o);return m;}
 const add=(p,m)=>{p.add(m);return m;};
 const shade=(h,f)=>new T.Color(h).multiplyScalar(f).getHex();
@@ -104,7 +105,9 @@ function hatMesh(head,hat,big){
 
 // ---------------- character ----------------
 const POSE_KEYS=['hipL','hipR','knL','knR','shLx','shRx','shLz','shRz','elL','elR','bx','by','bry','bz','hx','sx','sy'];
-function build(avIn){
+function build(avIn,opts){
+  LITE=!!(opts&&opts.lite);try{return buildInner(avIn);}finally{LITE=false;}}
+function buildInner(avIn){
   const av=cleanAv(avIn);const sh=itemById('shirt',av.shirt),pa=itemById('pants',av.pants);
   const w={slim:0.95,regular:1.08,big:1.32}[av.build]||1.08,aw=w>1.2?1.22:w>1?1.06:0.95,lw=w>1.2?1.18:w>1?1.05:0.95;
   const skin=M(av.skin),shirtC=sh.color,pantsC=pa.color;
@@ -169,7 +172,7 @@ function build(avIn){
     hip.push(hp);knee.push(kn);
   }
   const pose={};POSE_KEYS.forEach(k=>pose[k]=0);
-  const ch={root,spin,body,head,arm,hip,knee,pose};applyPose(ch,poseIdle(0),1);return ch;
+  const ch={root,spin,body,head,arm,hip,knee,pose,w,top,tr};applyPose(ch,poseIdle(0),1);return ch;
 }
 function applyPose(ch,t,k){const p=ch.pose;for(const key of POSE_KEYS)p[key]+=(t[key]-p[key])*k;
   ch.hip[0].rotation.x=p.hipL;ch.hip[1].rotation.x=p.hipR;ch.knee[0].rotation.x=p.knL;ch.knee[1].rotation.x=p.knR;
@@ -207,5 +210,5 @@ function stage(canvas){
     start(){if(run)return;run=true;last=performance.now();requestAnimationFrame(frame);},stop(){run=false;}};
 }
 
-window.NG_AVATAR={ITEMS,OPTIONS,DEFAULT_AV,itemById,cleanAv,build,applyPose,poseIdle,headshot,stage};
+window.NG_AVATAR={POSE_KEYS,M,MB,G,outline,mesh,GRAD,ITEMS,OPTIONS,DEFAULT_AV,itemById,cleanAv,build,applyPose,poseIdle,headshot,stage};
 })();
