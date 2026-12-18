@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Downtown Nelvin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;font-family:"Fredoka",system-ui,Arial,sans-serif;color:#fff;touch-action:none;background:#0d1840}
+#bg{position:fixed;inset:0;background:radial-gradient(ellipse at 50% 70%,#3b6cff 0%,#1d2f8a 38%,#0d1840 75%)}
+#bg::before{content:"";position:fixed;inset:-40%;background:repeating-conic-gradient(from 0deg at 50% 60%,rgba(120,200,255,.08) 0deg 6deg,rgba(0,0,0,0) 6deg 18deg);animation:sp 90s linear infinite}
+#bg::after{content:"";position:fixed;left:0;right:0;bottom:0;height:38%;background:linear-gradient(transparent,rgba(5,10,35,.85)),repeating-linear-gradient(90deg,rgba(90,160,255,.18) 0 2px,transparent 2px 70px)}
+@keyframes sp{to{transform:rotate(360deg)}}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+button{font:inherit;color:inherit;cursor:pointer}[hidden]{display:none!important}
+.ink{text-shadow:0 3px 0 #0b1030,2px 2px 0 #0b1030,-2px 2px 0 #0b1030}
+.btn{border:0;border-radius:12px;padding:12px 26px;font-weight:700;font-size:22px;color:#0b1030;background:linear-gradient(#ffe86a,#ffc21a);box-shadow:0 5px 0 #a87a00}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #a87a00}.btn.blue{background:linear-gradient(#8fd0ff,#3f8bff);color:#fff;box-shadow:0 5px 0 #1d4fb0}.btn.gray{background:linear-gradient(#e2e2ea,#a9a9b8);box-shadow:0 5px 0 #6c6c78}
+.nb{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#b8ffcf,#2fd27a 55%,#139a52);color:#0b3a20;font-weight:700;font-size:15px;font-style:italic;border:2px solid #0b3a20;flex:none}
+#nBtn{position:fixed;left:12px;top:12px;z-index:30;width:52px;height:52px;border-radius:14px;border:3px solid #0b1030;background:linear-gradient(145deg,#ffd23f,#ff8a1f);font:700 30px "Fredoka",Arial;color:#0b1030;box-shadow:0 4px 0 #0b1030;transform:rotate(-6deg);padding:0}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(140px);background:#0b1030;border:2px solid #5ee0ff;border-radius:14px;padding:10px 18px;font-weight:600;z-index:60;transition:transform .25s;text-align:center;max-width:90vw}
+#toast.show{transform:translateX(-50%) translateY(0)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="bg"></div>
+<canvas id="c"></canvas>
+<button id="nBtn" title="Leave">N</button>
+
+<style>
+#lobbyUI{position:fixed;inset:0;pointer-events:none;display:none;z-index:10}#lobbyUI.show{display:block}#lobbyUI>*{pointer-events:auto}
+#topbar{position:fixed;left:76px;right:12px;top:12px;display:flex;align-items:center;gap:10px}
+.tabs{display:flex;gap:4px;background:rgba(5,10,35,.6);border-radius:12px;padding:4px}
+.tab{border:0;background:none;padding:8px 18px;border-radius:9px;font-weight:700;font-size:17px;color:#9fb6ff;letter-spacing:1px}
+.tab.on{background:#fff;color:#0b1030}
+.spacer{flex:1}
+#lvl{display:flex;align-items:center;gap:10px;background:rgba(5,10,35,.6);border-radius:12px;padding:6px 12px}
+#lvNum{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:linear-gradient(145deg,#5ee0ff,#3f6bff);font-weight:700;font-size:20px;border:2px solid #fff}
+#lvBarW{width:120px;height:8px;border-radius:9px;background:rgba(255,255,255,.18);overflow:hidden}#lvBar{height:100%;background:linear-gradient(90deg,#5ee0ff,#a2ff6b)}
+#lvTxt{font-size:12px;opacity:.85}
+.pill{display:flex;align-items:center;gap:8px;background:rgba(5,10,35,.6);border-radius:12px;padding:8px 12px;font-weight:700;font-size:18px}
+.iconB{width:44px;height:44px;border-radius:12px;border:0;background:rgba(5,10,35,.6);font-size:18px}
+#info{position:fixed;left:18px;top:84px;width:min(330px,40vw);background:rgba(5,10,35,.62);border-left:4px solid #5ee0ff;border-radius:6px 16px 16px 6px;padding:14px 16px}
+#info h1{margin:0;font-size:30px;line-height:1;letter-spacing:.5px}#info h1 span{color:#ffd23f}
+#info .mode{display:inline-block;margin:8px 0;background:#5ee0ff;color:#0b1030;font-weight:700;border-radius:8px;padding:2px 10px;font-size:14px}
+#info p{margin:6px 0 0;font-size:14px;line-height:1.4;opacity:.92}
+#stats{display:flex;gap:14px;margin-top:10px}#stats div{text-align:center}#stats b{display:block;font-size:22px}#stats span{font-size:12px;opacity:.75}
+#nameTag{position:fixed;left:50%;bottom:20%;transform:translateX(-50%);background:rgba(5,10,35,.7);border-radius:10px;padding:4px 14px;font-weight:700;font-size:18px}
+#playWrap{position:fixed;right:18px;bottom:18px;text-align:right}
+#playBtn{font-size:40px;padding:10px 54px;border-radius:14px}#playBtn small{display:block;font-size:13px;margin-top:-4px;letter-spacing:1px}
+#help{position:fixed;left:18px;bottom:18px;font-size:13px;background:rgba(5,10,35,.6);padding:8px 12px;border-radius:12px;line-height:1.5;max-width:44vw}
+@media (max-width:700px){#topbar{flex-wrap:wrap}#lvBarW{width:70px}#info{top:auto;bottom:120px;left:12px;right:12px;width:auto}#info p,#stats{display:none}#help{display:none}#playBtn{font-size:32px;padding:8px 38px}#nameTag{bottom:auto;top:130px}}
+</style>
+<div id="lobbyUI">
+  <div id="topbar"><div class="tabs"><button class="tab on" id="tabLobby">LOBBY</button><button class="tab" id="tabLocker">LOCKER</button></div><div class="spacer"></div>
+    <div id="lvl"><div id="lvNum">1</div><div><div style="font-weight:700;font-size:13px;letter-spacing:1px">LEVEL</div><div id="lvBarW"><div id="lvBar"></div></div><div id="lvTxt"></div></div></div>
+    <div class="pill"><span class="nb">N</span><span class="nbN">0</span></div><button class="iconB" id="muteBtn">🔊</button></div>
+  <div id="info"><h1 class="ink">DOWNTOWN <span>NELVIN</span></h1><div class="mode">SOLO · 15 PLAYERS</div>
+    <p>Drop into Downtown Nelvin. Loot chests in the towers, outlast the storm and be the last one standing. No building, infinite ammo.</p>
+    <div id="stats"><div><b id="stWins">0</b><span>Wins</span></div><div><b id="stKills">0</b><span>Eliminations</span></div><div><b id="stMatches">0</b><span>Matches</span></div></div></div>
+  <div id="nameTag" class="ink"><span id="pName">Player</span></div>
+  <div id="help">🖱️ Mouse aim · Left click shoot · Right click zoom · WASD move · Space jump · E open / pick up · R reload · 1–5 items<br>📱 Left stick move · Drag right side to look · FIRE / AIM / JUMP buttons</div>
+  <div id="playWrap"><button class="btn" id="playBtn">PLAY<small>SOLO · DROP IN</small></button></div>
+</div>
+
+<style>
+#locker{position:fixed;z-index:15;display:none;flex-direction:column;gap:10px;padding:14px;overflow-y:auto;left:0;top:70px;bottom:0;width:min(560px,58vw);background:linear-gradient(180deg,rgba(5,10,35,.9),rgba(5,10,35,.75));border-right:3px solid #5ee0ff}
+#locker.show{display:flex}
+@media (max-width:820px){#locker{width:100%;top:auto;height:56vh;border-right:0;border-top:3px solid #5ee0ff}}
+#locker h2{margin:0;font-size:22px;letter-spacing:1px}#locker .sub{opacity:.8;font-size:14px;margin-top:-6px}
+#lkGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(122px,1fr));gap:10px}
+.lk{border:3px solid transparent;border-radius:14px;background:linear-gradient(160deg,#2a3f9a,#17225a);padding:8px;text-align:center}
+.lk img{width:100%;aspect-ratio:1;object-fit:contain;display:block}
+.lk .ln{font-weight:700;font-size:15px}.lk .ls{font-size:12px;opacity:.85;margin-top:2px}
+.lk.eq{border-color:#ffd23f}.lk.sel{outline:3px solid #5ee0ff;outline-offset:2px}.lk.locked img{filter:grayscale(1) brightness(.6)}
+</style>
+<div id="locker"><h2>GLIDERS</h2><div class="sub">Pick what you fly in with. New gliders unlock as you level up.</div><div id="lkGrid"></div></div>
+
+<style>
+#hud{position:fixed;inset:0;pointer-events:none;display:none;z-index:10}#hud.show{display:block}
+#mmW{position:fixed;right:12px;top:12px;text-align:right}
+#mm{width:150px;height:150px;border:3px solid #fff;border-radius:12px;display:block;margin-left:auto;background:#78b45a}
+#counts{margin-top:6px;display:flex;gap:8px;justify-content:flex-end;font-weight:700}#counts span{background:rgba(5,10,35,.7);border-radius:8px;padding:3px 9px}
+#stormTxt{margin-top:6px;font-weight:600;font-size:14px;background:rgba(80,30,150,.75);border-radius:8px;padding:3px 9px;display:inline-block}
+#feed{position:fixed;left:76px;top:14px;font-size:14px;font-weight:600}#feed div{background:rgba(5,10,35,.6);border-radius:8px;padding:3px 9px;margin-bottom:4px;width:max-content;max-width:60vw}
+#feed .mine{background:rgba(255,190,30,.85);color:#0b1030}#feed .me{background:rgba(230,60,80,.85)}
+#vitals{position:fixed;left:16px;bottom:18px;width:min(300px,40vw)}
+.bar{height:20px;border-radius:6px;background:rgba(5,10,35,.7);overflow:hidden;position:relative;margin-top:6px;border:2px solid rgba(255,255,255,.7)}
+.bar i{display:block;height:100%}.bar b{position:absolute;left:8px;top:-1px;font-size:14px}
+#shBar{background:linear-gradient(90deg,#3f8bff,#7cc4ff)}#hpBar{background:linear-gradient(90deg,#2fd27a,#9dffb8)}
+#slotsW{position:fixed;right:16px;bottom:18px;text-align:right}
+#slots{display:flex;gap:6px;justify-content:flex-end}
+.slot{pointer-events:auto;position:relative;width:66px;height:66px;border-radius:10px;border:3px solid rgba(255,255,255,.35);background:linear-gradient(160deg,color-mix(in srgb,var(--rc) 70%,#0b1030),#0b1030);padding:0}
+.slot.on{border-color:#fff;transform:translateY(-6px)}.slot .k{position:absolute;left:5px;top:2px;font-size:12px;opacity:.7}.slot .ic{font-size:22px;display:block;margin-top:8px}
+.slot .nm{position:absolute;left:2px;right:2px;bottom:14px;font-size:9px;line-height:1;white-space:nowrap;overflow:hidden}.slot .cnt{position:absolute;right:5px;bottom:2px;font-size:12px;font-weight:700}
+#ammo{font-weight:700;font-size:22px;margin-bottom:6px}
+#cross{position:fixed;left:50%;top:50%;width:0;height:0;--g:8px}
+#cross i{position:absolute;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.6)}
+#cross i:nth-child(1){width:2px;height:8px;left:-1px;top:calc(-1 * var(--g) - 8px)}#cross i:nth-child(2){width:2px;height:8px;left:-1px;top:var(--g)}
+#cross i:nth-child(3){height:2px;width:8px;top:-1px;left:calc(-1 * var(--g) - 8px)}#cross i:nth-child(4){height:2px;width:8px;top:-1px;left:var(--g)}
+#hitm{position:fixed;left:50%;top:50%;width:26px;height:26px;margin:-13px;opacity:0}
+#hitm.show{opacity:1}#hitm::before,#hitm::after{content:"";position:absolute;left:12px;top:0;width:2px;height:26px;background:#fff;transform:rotate(45deg)}#hitm::after{transform:rotate(-45deg)}
+#hitm.head::before,#hitm.head::after{background:#ffd23f}
+#dmgInd{position:fixed;left:50%;top:50%;width:160px;height:160px;border-radius:50%;border-top:8px solid rgba(255,60,60,.85);opacity:0;pointer-events:none}
+#big{position:fixed;left:50%;top:30%;transform:translate(-50%,-50%) scale(0);font-weight:700;font-size:min(8vw,54px);white-space:nowrap;z-index:12;pointer-events:none;text-align:center}
+#big.pop{animation:pop .7s forwards}@keyframes pop{0%{transform:translate(-50%,-50%) scale(.3)}40%{transform:translate(-50%,-50%) scale(1.1)}100%{transform:translate(-50%,-50%) scale(1)}}
+#act{position:fixed;left:50%;bottom:25%;transform:translateX(-50%);display:none;pointer-events:auto;background:rgba(5,10,35,.8);border:2px solid #fff;border-radius:12px;padding:8px 16px;font-weight:700;align-items:center;gap:10px}
+#act.show{display:flex}#act kbd{background:#fff;color:#0b1030;border-radius:6px;padding:1px 8px;font:inherit}
+#useBar{position:fixed;left:50%;bottom:34%;transform:translateX(-50%);width:220px;display:none;text-align:center;font-weight:600}#useBar.show{display:block}
+#useBar .bar{height:10px}#useFill{height:100%;background:#5ee0ff;width:0}
+#stormWarn{position:fixed;inset:0;box-shadow:inset 0 0 120px rgba(170,70,255,.8);display:none;pointer-events:none}#stormWarn.show{display:block}
+#scope{position:fixed;inset:0;display:none;pointer-events:none;background:radial-gradient(circle,transparent 0 33vmin,#000 33.3vmin)}
+#scope.show{display:block}#scope::before,#scope::after{content:"";position:absolute;background:#000}#scope::before{left:50%;top:0;bottom:0;width:2px}#scope::after{top:50%;left:0;right:0;height:2px}
+#dropBtn{position:fixed;left:50%;bottom:22%;transform:translateX(-50%);display:none;z-index:13;pointer-events:auto}#dropBtn.show{display:block}
+#clickHint{position:fixed;left:50%;top:60%;transform:translateX(-50%);display:none;background:rgba(5,10,35,.85);border-radius:12px;padding:10px 18px;font-weight:600;z-index:14;cursor:pointer}#clickHint.show{display:block}
+#touchUI{position:fixed;inset:0;z-index:11;display:none;pointer-events:none}#touchUI.show{display:block}
+#joyZone{position:absolute;left:0;bottom:0;width:42%;height:60%;pointer-events:auto;touch-action:none}
+#lookZone{position:absolute;right:0;top:0;width:58%;height:100%;pointer-events:auto;touch-action:none}
+#joyBase{position:fixed;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;background:rgba(255,255,255,.16);border:3px solid rgba(255,255,255,.55);display:none;pointer-events:none}
+#joyBase.on{display:block}#joyKnob{position:absolute;left:30px;top:30px;width:54px;height:54px;border-radius:50%;background:#fff;opacity:.85}
+.tb{position:absolute;pointer-events:auto;border-radius:50%;border:3px solid rgba(255,255,255,.8);background:rgba(5,10,35,.55);font-weight:700;touch-action:none;color:#fff}
+#tFire{right:26px;bottom:150px;width:96px;height:96px;background:rgba(230,60,80,.75);font-size:18px}
+#tJump{right:132px;bottom:118px;width:64px;height:64px;font-size:13px}#tAim{right:40px;bottom:262px;width:60px;height:60px;font-size:13px}#tAim.on{background:#5ee0ff;color:#0b1030}
+#tReload{right:140px;bottom:200px;width:54px;height:54px;font-size:18px}
+@media (pointer:coarse){#slotsW{bottom:auto;top:200px}#slots .slot{width:54px;height:54px}.slot .nm{display:none}#vitals{bottom:auto;top:12px;left:76px;width:min(240px,38vw)}#feed{top:70px}}
+.ov{position:fixed;inset:0;display:none;place-items:center;z-index:40;background:rgba(5,10,35,.6)}.ov.show{display:grid}
+.card2{background:#0b1030;border:3px solid #5ee0ff;border-radius:20px;padding:22px 26px;text-align:center;max-width:92vw}
+#resTitle{font-weight:700;font-size:min(9vw,54px);line-height:1}
+#resStats{display:flex;gap:22px;justify-content:center;margin-top:14px}#resStats b{display:block;font-size:28px}#resStats span{font-size:13px;opacity:.8}
+.row2{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+</style>
+<div id="hud">
+  <div id="feed"></div>
+  <div id="mmW"><canvas id="mm" width="300" height="300"></canvas><div id="counts"><span>👥 <b id="alive">15</b></span><span>🎯 <b id="kills">0</b></span></div><div id="stormTxt"></div></div>
+  <div id="vitals"><div class="bar"><i id="shBar"></i><b>🛡 <span id="shTxt">0</span></b></div><div class="bar"><i id="hpBar" style="width:100%"></i><b>❤ <span id="hpTxt">100</span></b></div></div>
+  <div id="slotsW"><div id="ammo"></div><div id="slots"></div></div>
+  <div id="cross"><i></i><i></i><i></i><i></i></div><div id="hitm"></div><div id="dmgInd"></div>
+  <div id="useBar"><div id="useTxt">Using</div><div class="bar"><div id="useFill"></div></div></div>
+  <div id="stormWarn"></div><div id="scope"></div>
+</div>
+<div id="act"><kbd>E</kbd><span id="actTxt">Open Chest</span></div>
+<button class="btn" id="dropBtn">⬇ DROP</button>
+<div id="clickHint">Click to aim with your mouse</div>
+<div id="big" class="ink"></div>
+<div id="touchUI"><div id="lookZone"></div><div id="joyZone"></div><div id="joyBase"><div id="joyKnob"></div></div>
+  <button class="tb" id="tFire">FIRE</button><button class="tb" id="tJump">JUMP</button><button class="tb" id="tAim">AIM</button><button class="tb" id="tReload">⟳</button></div>
+<div class="ov" id="result"><div class="card2"><div id="resTitle" class="ink">#1</div><div id="resSub" style="margin-top:8px"></div><div id="resStats"></div>
+  <div class="row2"><button class="btn" id="lobbyBtn">BACK TO LOBBY</button></div></div></div>
+<div class="ov" id="leave"><div class="card2"><div style="font-weight:700;font-size:32px">Leave?</div><div style="margin-top:6px">Go back to <b>Nelvin Games</b>?</div>
+  <div class="row2"><button class="btn blue" id="leaveNo">STAY</button><button class="btn gray" id="leaveQuit">QUIT MATCH</button><button class="btn" id="leaveYes">LEAVE</button></div></div></div>
+<div id="toast"></div>
+<div id="err" style="position:fixed;inset:0;display:none;place-items:center;background:#0b1030;z-index:99;padding:20px;text-align:center">Your browser couldn't start 3D graphics. Try Chrome with hardware acceleration on.</div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
+<script src="../avatar.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
