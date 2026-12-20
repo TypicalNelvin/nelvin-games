@@ -101,6 +101,11 @@ button{font:inherit;color:inherit;cursor:pointer}[hidden]{display:none!important
 .tog,.key{border:0;border-radius:9px;padding:6px 14px;font-weight:700;background:rgba(255,255,255,.15);min-width:80px}.tog.on{background:#7dffa8;color:#0b3a20}.key.wait{background:#ffd23f;color:#1b0b30}
 .ch{display:flex;gap:4px;flex-wrap:wrap}.ch button{border:0;border-radius:8px;padding:5px 10px;background:rgba(255,255,255,.15);font-weight:700}.ch button.on{background:#ffd23f;color:#1b0b30;outline:2px solid #fff}
 
+#ptBody p{margin:6px 0 12px;opacity:.9}#ptBody .btn{margin-top:4px}
+#ptCode{font:700 26px "Fredoka",Arial;width:150px;text-align:center;text-transform:uppercase;letter-spacing:6px;border-radius:12px;border:3px solid #d08bff;background:#1b0b30;color:#fff;padding:8px}
+.ptLbl{text-align:center;font-size:13px;letter-spacing:2px;opacity:.75}.ptCode{text-align:center;font-size:54px;font-weight:700;letter-spacing:12px;color:#ffd23f;line-height:1.1;text-shadow:0 3px 0 #1b0b30}
+.ptList{display:grid;gap:6px;margin:10px 0}.ptMem{background:rgba(255,255,255,.1);border-radius:10px;padding:9px 12px;font-weight:600;text-align:left}.ptMem.empty{opacity:.45;font-style:italic}
+.seg button:disabled{opacity:.6}
 /* ---------- HUD ---------- */
 #hud{position:fixed;inset:0;pointer-events:none;display:none;z-index:10}#hud.show{display:block}
 #mmW{position:fixed;right:12px;top:12px;text-align:right}
@@ -180,6 +185,7 @@ button{font:inherit;color:inherit;cursor:pointer}[hidden]{display:none!important
   <div id="info"><h1 class="ink">NELVIN <span>ROYALE</span></h1><div id="modeTxt">SOLO · BUILD · 100 PLAYERS</div>
     <div class="seg"><button data-team="solo">Solo</button><button data-team="duos">Duos</button><button data-team="squads">Squads</button></div>
     <div class="seg"><button data-build="1">Build</button><button data-build="0">Zero Build</button></div>
+    <button class="btn blue" id="partyBtn" style="width:100%;margin-top:10px;font-size:18px;padding:9px">👥 PARTY</button>
     <div id="stats"><div><b id="stWins">0</b><span>Wins</span></div><div><b id="stKills">0</b><span>Eliminations</span></div><div><b id="stMatches">0</b><span>Matches</span></div></div></div>
   <div id="nameTag" class="ink"><span id="pName">Player</span></div>
   <button id="bpCard"><div class="t1">SEASON 1</div><div class="t2">BATTLE PASS</div><div class="bw"><div id="bpBar"></div></div><div style="display:flex;justify-content:space-between"><span id="bpTier">Tier 1</span><span id="bpOwned"></span></div></button>
@@ -199,6 +205,7 @@ button{font:inherit;color:inherit;cursor:pointer}[hidden]{display:none!important
   <div class="rowLbl"><span>⭐ top row: Premium</span><span>· bottom row: Free</span></div><div id="bpRow"></div></div>
 
 <div class="modal" id="confirm"><div class="mbox"><h3 id="cfTitle">Are you sure?</h3><p id="cfMsg"></p><div class="mrow"><button class="btn gray" id="cfNo">Cancel</button><button class="btn" id="cfYes">Yes, buy</button></div></div></div>
+<div class="modal" id="party"><div class="mbox"><div style="display:flex;align-items:center"><h3 style="flex:1">👥 LAN Party</h3><button class="iconB" id="ptClose">✕</button></div><div id="ptBody"></div></div></div>
 <div class="modal" id="settings"><div class="mbox"><div style="display:flex;align-items:center"><h3 style="flex:1">Settings</h3><button class="iconB" id="stClose">✕</button></div>
   <div class="stTabs"><button class="stTab" data-t="gfx">Graphics</button><button class="stTab" data-t="audio">Volume</button><button class="stTab" data-t="sens">Sensitivity</button><button class="stTab" data-t="keys">Controls</button></div><div id="stBody"></div></div></div>
 <div class="modal" id="leave"><div class="mbox"><h3>Leave?</h3><p>Go back to Nelvin Games, or quit this match.</p><div class="mrow"><button class="btn gray" id="leaveNo">Stay</button><button class="btn blue" id="leaveQuit">Back to lobby</button><button class="btn" id="leaveYes">Nelvin Games</button></div></div></div>
