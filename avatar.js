@@ -53,7 +53,7 @@ const OPTIONS={
 const DEFAULT_AV={skin:0xa8714f,hairStyle:'buzz',hairColor:0x16110e,face:'smile',glasses:'none',build:'regular',shoes:0xe23b3b,shirt:'tee_white',pants:'jeans',hat:'none'};
 const itemById=(cat,id)=>ITEMS[cat].find(i=>i.id===id);
 function cleanAv(av){const a=Object.assign({},DEFAULT_AV,av||{});
-  for(const c of ['shirt','pants','hat'])if(!itemById(c,a[c]))a[c]=DEFAULT_AV[c];return a;}
+  for(const c of ['shirt','pants','hat'])if(typeof a[c]!=='object'&&!itemById(c,a[c]))a[c]=DEFAULT_AV[c];return a;}
 
 // ---------------- 3D helpers (same as the game) ----------------
 const GRAD=new T.DataTexture(new Uint8Array([125,125,125,255,200,200,200,255,255,255,255,255]),3,1);
@@ -108,7 +108,7 @@ const POSE_KEYS=['hipL','hipR','knL','knR','shLx','shRx','shLz','shRz','elL','el
 function build(avIn,opts){
   LITE=!!(opts&&opts.lite);try{return buildInner(avIn);}finally{LITE=false;}}
 function buildInner(avIn){
-  const av=cleanAv(avIn);const sh=itemById('shirt',av.shirt),pa=itemById('pants',av.pants);
+  const av=cleanAv(avIn);const sh=typeof av.shirt==='object'?av.shirt:itemById('shirt',av.shirt),pa=typeof av.pants==='object'?av.pants:itemById('pants',av.pants);
   const w={slim:0.95,regular:1.08,big:1.32}[av.build]||1.08,aw=w>1.2?1.22:w>1?1.06:0.95,lw=w>1.2?1.18:w>1?1.05:0.95;
   const skin=M(av.skin),shirtC=sh.color,pantsC=pa.color;
   const root=new T.Group();const spin=add(root,new T.Group());spin.position.y=0.7;
