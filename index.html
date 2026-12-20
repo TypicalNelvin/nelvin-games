@@ -146,6 +146,40 @@ main h2{font-size:26px;margin:22px 0 10px}
 .th{border:3px solid transparent;border-radius:14px;padding:8px 12px;font-weight:600;display:flex;align-items:center;gap:8px}
 .th.on{border-color:var(--ink)}
 .th i{width:18px;height:18px;border-radius:50%;display:inline-block}
+
+/* game popup */
+#gmModal .sheet{width:min(760px,100%)}
+#gmGrid{display:grid;grid-template-columns:minmax(0,0.9fr) minmax(0,1.1fr);gap:18px;align-items:start}
+@media (max-width:640px){#gmGrid{grid-template-columns:minmax(0,1fr)}#gmIcon{max-width:240px;margin:0 auto}}
+#gmIcon{width:100%;aspect-ratio:1;border-radius:22px;border:2px solid var(--line);object-fit:cover;display:block;background:var(--panel2)}
+#gmName{margin:0;font-size:30px;line-height:1.1}#gmBy{color:var(--muted);font-size:14px;margin:2px 0 10px}
+#gmDesc{margin:0 0 14px;line-height:1.5}
+.gstats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+.gst{background:var(--panel2);border-radius:16px;padding:10px 12px}.gst b{display:block;font-size:24px}.gst span{color:var(--muted);font-size:13px}
+.live{display:inline-block;width:10px;height:10px;border-radius:50%;background:#39d98a;margin-right:6px;box-shadow:0 0 0 4px rgba(57,217,138,.25)}
+#gmPlay{width:100%;font-size:26px;padding:16px}
+/* player made + creator */
+.chips{display:flex;gap:6px;flex-wrap:wrap;grid-column:1/-1;margin-bottom:4px}
+.chip{border:2px solid var(--line);background:var(--panel2);border-radius:999px;padding:5px 12px;font-weight:600;font-size:14px}.chip.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.ugcsw{width:100%;aspect-ratio:2/1;border-radius:10px;margin-bottom:6px;background-size:cover;background-position:center;border:2px solid rgba(0,0,0,.2)}
+.it .by{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bigAdd{grid-column:1/-1;border:2px dashed var(--accent);background:transparent;color:var(--ink);border-radius:16px;padding:14px;font-weight:700;font-size:17px}
+#crModal .sheet{width:min(1100px,100%)}
+#crGrid{display:grid;grid-template-columns:minmax(0,0.7fr) minmax(0,1.3fr);gap:16px}
+@media (max-width:820px){#crGrid{grid-template-columns:minmax(0,1fr)}#crCanvas3d{height:240px!important}}
+#crStage{border-radius:20px;overflow:hidden;background:radial-gradient(circle at 50% 35%,var(--panel2),var(--bg));position:relative}
+#crCanvas3d{width:100%;height:380px;display:block;touch-action:none}
+#paintWrap{position:relative;width:100%;aspect-ratio:2/1;border-radius:14px;overflow:hidden;border:2px solid var(--line);background:repeating-conic-gradient(#ccc 0 25%,#eee 0 50%) 0 0/20px 20px;touch-action:none}
+#paintWrap canvas{position:absolute;inset:0;width:100%;height:100%}
+#guide{pointer-events:none}
+.tools{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.tool{border:2px solid var(--line);background:var(--panel2);border-radius:10px;padding:6px 10px;font-weight:600;font-size:14px}.tool.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.cols{display:flex;gap:5px;flex-wrap:wrap;align-items:center}.col{width:28px;height:28px;border-radius:50%;border:3px solid rgba(0,0,0,.25);padding:0}.col.on{outline:3px solid var(--ink);outline-offset:1px}
+input[type=color]{width:40px;height:32px;padding:0;border-radius:8px}input[type=range]{width:110px;padding:0}
+.crRow{display:grid;grid-template-columns:1fr 130px;gap:8px;margin-top:8px}
+.crNote{color:var(--muted);font-size:13px;margin-top:6px}
+#crTypes{display:flex;gap:6px;flex-wrap:wrap}
+#cfModal .sheet{width:min(420px,100%);text-align:center}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(120px);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;font-weight:600;z-index:40;transition:transform .25s;max-width:90vw;text-align:center}
 #toast.show{transform:translateX(-50%) translateY(0)}
 </style>
@@ -163,6 +197,37 @@ main h2{font-size:26px;margin:22px 0 10px}
   </div>
 </div>
 
+
+<div class="modal" id="gmModal" hidden>
+  <div class="sheet"><div class="shead"><h2></h2><button class="x" id="gmClose" aria-label="Close">✕</button></div>
+    <div id="gmGrid"><img id="gmIcon" alt="">
+      <div><h3 id="gmName"></h3><div id="gmBy">By Nelvin Games</div><p id="gmDesc"></p>
+        <div class="gstats"><div class="gst"><b id="gmNow">–</b><span><i class="live"></i>Playing now</span></div><div class="gst"><b id="gmVisits">–</b><span>👥 Total plays</span></div></div>
+        <button class="btn" id="gmPlay">▶ Play</button></div></div></div>
+</div>
+<div class="modal" id="crModal" hidden>
+  <div class="sheet"><div class="shead"><h2>Creator Studio</h2><div class="bucks" style="height:40px"><span class="nb">N</span><span class="bk">0</span></div><button class="x" id="crClose" aria-label="Close">✕</button></div>
+    <div id="crGrid">
+      <div><div id="crStage"><canvas id="crCanvas3d"></canvas></div>
+        <div class="crNote">Your design shows on your avatar as you paint. Drag to spin.</div></div>
+      <div>
+        <div id="crTypes"></div>
+        <div class="tools" id="crShapes"></div>
+        <div id="paintWrap"><canvas id="paint" width="512" height="256"></canvas><canvas id="guide" width="512" height="256"></canvas></div>
+        <div class="tools"><button class="tool on" data-tool="brush">🖌️ Brush</button><button class="tool" data-tool="erase">🧽 Eraser</button><button class="tool" data-tool="fill">🪣 Fill</button><button class="tool" data-tool="text">🔤 Text</button><button class="tool" data-tool="sticker">⭐ Sticker</button>
+          <label style="display:flex;align-items:center;gap:6px;font-size:14px">Size <input type="range" id="crSize" min="2" max="60" value="12"></label>
+          <button class="tool" id="crUndo">↩️ Undo</button><button class="tool" id="crClear">🗑️ Clear</button><button class="tool" id="crGuideT">👁️ Template lines</button></div>
+        <div class="tools"><div class="cols" id="crCols"></div><input type="color" id="crColor" value="#ffd23f" title="Any color"></div>
+        <div class="tools" id="crStickers" hidden></div>
+        <div class="tools"><span style="font-weight:600;font-size:14px">Base color</span><div class="cols" id="crBase"></div>
+          <button class="tool" id="crDl">⬇️ Download template</button><label class="tool" style="cursor:pointer">⬆️ Upload picture<input type="file" id="crUp" accept="image/*" hidden></label></div>
+        <div class="crRow"><input id="crName" maxlength="24" placeholder="Name your item"><input id="crPrice" type="number" min="2" max="100" value="5" title="Price in N Bucks"></div>
+        <div class="crNote">Price is what players pay in N Bucks (2–100). You get <b>50%</b> of every sale. Making an item costs <b>10 N Bucks</b> and you get your own copy free.<br>Only use art you made yourself. Nothing mean or inappropriate.</div>
+        <div style="display:flex;gap:10px;margin-top:12px;align-items:center"><div id="crErr" style="flex:1;color:#ff6b6b;font-weight:600"></div><button class="btn" id="crPub">Publish · <span class="nb" style="width:20px;height:20px;font-size:12px;vertical-align:middle">N</span> 10</button></div>
+      </div></div></div>
+</div>
+<div class="modal" id="cfModal" hidden><div class="sheet"><h2 id="cfT" style="margin:0 0 8px">Are you sure?</h2><p id="cfM" style="margin:0 0 16px"></p>
+  <div style="display:flex;gap:10px;justify-content:center"><button class="btn ghost" id="cfNo">Cancel</button><button class="btn" id="cfYes">Yes</button></div></div></div>
 <div class="modal" id="setModal" hidden>
   <div class="sheet" style="max-width:520px">
     <div class="shead"><h2>Settings</h2><button class="x" id="setClose" aria-label="Close">✕</button></div>
