@@ -4,6 +4,7 @@ const AV=window.NG_AVATAR;
 
 // ---------- games list: add new games here ----------
 const GAMES=[
+  {id:'shop',name:'Nelvin Shop Tycoon',sub:'Run your own Nelvin Mart',url:'shop/',cover:'shop/cover.jpg',desc:'Run your own Nelvin Mart! Order stock, fill the shelves with Nelvin Loops, Choco Nelvs and N-Cola, and check out customers at the register. Level up, hire staff and expand into a giant superstore.'},
   {id:'royale',name:'Nelvin Royale',sub:'100-player battle royale',url:'royale/',cover:'royale/cover.jpg',desc:'Drop onto a whole island with 99 other players. Play Solo, Duos or Squads in Build or Zero Build. Revive your team, unlock the Battle Pass and grab skins from the Item Shop.'},
   {id:'downtown',name:'Downtown Nelvin',sub:'15-player battle royale',url:'downtown/',cover:'downtown/cover.jpg',desc:'A fast 15-player battle royale in the towers of Downtown Nelvin. Find chests, grab guns with infinite ammo and outrun the storm. Level up to unlock new gliders.'},
   {id:'guys',name:'Nelvin Guys',sub:'Race 19 others to the crown',url:'guys/',cover:'guys/cover.jpg',desc:'Race your avatar against 19 others through wild obstacle courses: spinning sweepers, fake doors and rolling boulders. Qualify each round and grab the crown!'},
@@ -109,7 +110,7 @@ function fillRow(row,games,emptyMsg,soon=0){row.innerHTML='';
 }
 // ---------- game popup ----------
 let gmGame=null,presCache=null;const fmt=n=>n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e4?Math.round(n/1e3)+'K':n>=1e3?(n/1e3).toFixed(1)+'K':String(n);
-async function openGame(g){gmGame=g;$('gmModal').hidden=false;$('gmIcon').src=g.cover;$('gmName').textContent=g.name;$('gmDesc').textContent=g.desc||g.sub||'';$('gmNow').textContent='…';$('gmVisits').textContent='…';
+async function openGame(g){gmGame=g;$('gmModal').hidden=false;$('gmIcon').src=g.cover;$('gmName').textContent=g.name;$('gmBy').textContent=g.by?'Suggested by '+g.by+' · Made by Nelvin Games':'By Nelvin Games';$('gmDesc').textContent=g.desc||g.sub||'';$('gmNow').textContent='…';$('gmVisits').textContent='…';
   if(DEMO){$('gmNow').textContent=String(3+g.name.length%5);$('gmVisits').textContent=fmt(120+g.name.length*37);return;}
   try{const s=await F.getDoc(F.doc(db,'stats',g.id));if(gmGame===g)$('gmVisits').textContent=fmt((s.exists()&&s.data().plays)|0);}catch(e){if(gmGame===g)$('gmVisits').textContent='–';}
   try{if(!presCache||Date.now()-presCache.t>20000){const q=F.query(F.collection(db,'presence'),F.where('t','>',Date.now()-120000));const r=await F.getDocs(q);const c={};r.forEach(d=>{const x=d.data();c[x.game]=(c[x.game]||0)+1;});presCache={t:Date.now(),c};}
@@ -274,6 +275,15 @@ async function publish(name,price){const img=exportImg();const cat=crType==='acc
   $('crPub').disabled=false;closeCreator();px().clearRect(0,0,512,256);crUndo=[];$('crName').value='';toast('🎉 "'+name+'" is published! Find it in Player Made.');
   if(!$('avModal').hidden){tab='mine';renderTabs();renderItems();}}
 
+// ---------- suggestions ----------
+$('hIdea').onclick=()=>{$('sgModal').hidden=false;$('sgName').textContent=(profile&&profile.name)||'you';$('sgMsg').textContent='';$('sgMsg').style.color='';setTimeout(()=>$('sgText').focus(),50);};
+$('sgClose').onclick=()=>{$('sgModal').hidden=true;};
+$('sgSend').onclick=async()=>{const t=$('sgText').value.trim();if(t.length<10){$('sgMsg').style.color='#ff6b6b';$('sgMsg').textContent='Tell us a little more (10+ letters).';return;}
+  $('sgSend').disabled=true;
+  try{if(!DEMO)await F.addDoc(F.collection(db,'suggestions'),{uid:user.uid,name:(profile&&profile.name)||'Player',text:t.slice(0,600),t:Date.now()});
+    $('sgText').value='';$('sgMsg').style.color='#39d98a';$('sgMsg').textContent='Thanks! Your suggestion was sent. 🎉';}
+  catch(e){$('sgMsg').style.color='#ff6b6b';$('sgMsg').textContent='Couldn\'t send. (Did you update the Firestore rules?)';}
+  $('sgSend').disabled=false;};
 // ---------- settings ----------
 function openSettings(){$('setModal').hidden=false;renderThemes();const u=user;const un=u?usernameOf(u):'demo';
   $('sAcct').textContent=un?'Username: '+un:'Signed in with Google'+(u&&u.email?' ('+u.email+')':'');
@@ -288,7 +298,7 @@ $('sPwGo').onclick=async()=>{const a=$('sPw0').value,b=$('sPw1').value;if(b.leng
     $('sPw0').value='';$('sPw1').value='';$('sPwErr').textContent='';toast('Password changed!');}
   catch(e){$('sPwErr').textContent=(e.code==='auth/invalid-credential'||e.code==='auth/wrong-password')?'Current password is wrong.':msgOf(e);}};
 $('sOut').onclick=async()=>{$('setModal').hidden=true;if(DEMO){show('auth');setAuthView('choose');return;}try{await Au.signOut(auth);}catch(e){}};
-for(const m of ['gmModal','crModal','cfModal'])$(m).addEventListener('click',e=>{if(e.target.id===m)$(m).hidden=true;});
+for(const m of ['gmModal','crModal','cfModal','sgModal'])$(m).addEventListener('click',e=>{if(e.target.id===m)$(m).hidden=true;});
 for(const m of ['avModal','setModal'])$(m).addEventListener('click',e=>{if(e.target.id===m){if(m==='avModal')closeAvatar();else $(m).hidden=true;}});
 addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('cfModal').hidden){$('cfModal').hidden=true;return;}if(!$('crModal').hidden){closeCreator();return;}closeAvatar();$('setModal').hidden=true;$('gmModal').hidden=true;}});
 
