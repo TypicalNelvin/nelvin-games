@@ -40,7 +40,7 @@ async function initAccount(){
     storageBucket:"nelvin-f41a5.firebasestorage.app",messagingSenderId:"691809038225",appId:"1:691809038225:web:910d821dfafbedeaa3f430"});
   const auth=Au.getAuth(app),fs=F.getFirestore(app);fb={Au,F,auth,fs};
   Au.onAuthStateChanged(auth,u=>{if(!u){location.replace(HUB+'?next=downtown');return;}
-    userRef=F.doc(fs,'users',u.uid);F.onSnapshot(userRef,s=>{if(!s.exists())return;prof=Object.assign({name:u.displayName||'Player'},s.data());onProfile();},()=>toast('Couldn\'t load your profile.'));});
+    userRef=F.doc(fs,'users',u.uid);if(!window.__hb){window.__hb=1;(function hb(){const go=()=>{if(!document.hidden)F.setDoc(F.doc(fs,'presence',u.uid),{game:'downtown',t:Date.now()}).catch(()=>{});};go();setInterval(go,45000);})();}F.onSnapshot(userRef,s=>{if(!s.exists())return;prof=Object.assign({name:u.displayName||'Player'},s.data());onProfile();},()=>toast('Couldn\'t load your profile.'));});
 }
 function saveDn(patch){if(DEMO){prof.dn=Object.assign(dn(),patch);onProfile();return;}if(userRef)fb.F.setDoc(userRef,{dn:patch},{merge:true}).catch(()=>toast('Couldn\'t save.'));}
 function addMatchStats(xp,kills,win){if(DEMO){const d=dn();d.xp+=xp;d.kills+=kills;d.matches++;if(win)d.wins++;prof.dn=d;onProfile();return;}
