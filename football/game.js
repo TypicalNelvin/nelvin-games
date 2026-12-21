@@ -83,13 +83,25 @@ function buildStadium(home,away){if(stadium)scene.remove(stadium);stadium=new T.
       add(tiers,mesh(box(w,y,d),r%2?con:con2,cx+(alongZ?o:0),y/2,cz+(alongZ?0:o)));
       for(let k=0;k<len;k+=0.75)seats.push([cx+(alongZ?o:-len/2+k+0.35),y+0.05,cz+(alongZ?-len/2+k+0.35:o),r]);}};
   bank(-(HW+9),50,128,true,-1,18);bank(HW+9,50,128,true,1,18);bank(0,-19,FW+12,false,-1,14);bank(0,119,FW+12,false,1,14);
-  // crowd instanced
-  const n=seats.length;const bodyG=new T.BoxGeometry(0.55,0.7,0.4),headG=new T.SphereGeometry(0.22,8,6);
-  const bodies=new T.InstancedMesh(bodyG,new T.MeshToonMaterial({gradientMap:AV.GRAD}),n),heads=new T.InstancedMesh(headG,new T.MeshToonMaterial({gradientMap:AV.GRAD}),n);
-  const skins=[0xf1c9a5,0xd9a47a,0xb8784a,0x8d5a3b,0x5e3a26];const col=new T.Color();const o=new T.Object3D();
-  const data=[];seats.forEach(([x,y,z],i)=>{const tc=Math.random()<0.6?(Math.abs(x)>HW?(x<0?home:away):pick([home,away])):null;col.setHex(tc?(Math.random()<0.75?tc.c1:tc.c2):pick([0xffffff,0x333344,0x6b8a9a,0xd9d4cb,0x8a5a3a]));bodies.setColorAt(i,col);
-    col.setHex(pick(skins));heads.setColorAt(i,col);const face=Math.abs(x)>HW+4?(x<0?Math.PI/2:-Math.PI/2):(z<0?0:Math.PI);data.push({x,y,z,face,ph:Math.random()*7,amp:rand(0.05,0.25)});});
-  bodies.instanceColor.needsUpdate=true;heads.instanceColor.needsUpdate=true;g.add(bodies);g.add(heads);crowd={bodies,heads,data,o,i:0};updateCrowd(0,true);
+  // crowd: little Nelvin avatars (instanced so thousands can fit)
+  const n=seats.length;const toon=()=>new T.MeshToonMaterial({gradientMap:AV.GRAD});
+  const torsoG=new T.CapsuleGeometry(0.24,0.3,4,10);torsoG.translate(0,0.42,0);
+  const headG=new T.SphereGeometry(0.3,14,10);headG.translate(0,0.98,0);
+  const hairG=new T.SphereGeometry(0.315,14,8,0,Math.PI*2,0,Math.PI*0.42);hairG.translate(0,1.0,0.02);
+  const eyesG=(()=>{const a=new T.SphereGeometry(0.05,6,5);a.scale(1,1.3,0.6);a.translate(-0.1,1.0,-0.27);const b=a.clone();b.translate(0.2,0,0);const g=new T.BufferGeometry();
+    const pa=[...a.attributes.position.array,...b.attributes.position.array],na=[...a.attributes.normal.array,...b.attributes.normal.array];const ia=[...a.index.array,...b.index.array.map(i=>i+a.attributes.position.count)];
+    g.setAttribute('position',new T.Float32BufferAttribute(pa,3));g.setAttribute('normal',new T.Float32BufferAttribute(na,3));g.setIndex(ia);return g;})();
+  const armsG=(()=>{const a=new T.CapsuleGeometry(0.08,0.32,3,6);a.translate(-0.3,-0.2,0);const b=a.clone();b.translate(0.6,0,0);const g=new T.BufferGeometry();
+    const pa=[...a.attributes.position.array,...b.attributes.position.array],na=[...a.attributes.normal.array,...b.attributes.normal.array];const ia=[...a.index.array,...b.index.array.map(i=>i+a.attributes.position.count)];
+    g.setAttribute('position',new T.Float32BufferAttribute(pa,3));g.setAttribute('normal',new T.Float32BufferAttribute(na,3));g.setIndex(ia);return g;})();
+  const parts={torso:new T.InstancedMesh(torsoG,toon(),n),head:new T.InstancedMesh(headG,toon(),n),hair:new T.InstancedMesh(hairG,toon(),n),eyes:new T.InstancedMesh(eyesG,new T.MeshBasicMaterial({color:0x15141c}),n),arms:new T.InstancedMesh(armsG,toon(),n)};
+  const skins=[0xf1c9a5,0xd9a47a,0xc68a5e,0xa8714f,0x8d5a3b,0x5e3a26];const hairs=[0x16110e,0x3a2414,0x6b4a2b,0xe3c16f,0x9a3a1a,0x2a2a2a];const col=new T.Color();const o=new T.Object3D();
+  const data=[];seats.forEach(([x,y,z],i)=>{const side=Math.abs(x)>HW+4;const tc=Math.random()<0.7?(side?(x<0?home:away):pick([home,away])):null;
+    const shirt=tc?(Math.random()<0.75?tc.c1:tc.c2):pick([0xffffff,0x333344,0x6b8a9a,0xd9d4cb,0x8a5a3a,0xff8a1f]);const skin=pick(skins);
+    col.setHex(shirt);parts.torso.setColorAt(i,col);parts.arms.setColorAt(i,col);col.setHex(skin);parts.head.setColorAt(i,col);col.setHex(Math.random()<0.25&&tc?tc.c2:pick(hairs));parts.hair.setColorAt(i,col);
+    const dx=side?-Math.sign(x):0,dz=side?0:-Math.sign(z-50);const face=Math.atan2(-dx,-dz);data.push({x,y,z,face,ph:Math.random()*7,amp:rand(0.05,0.2),fan:!!tc,s:rand(0.9,1.1)});});
+  for(const k in parts){if(parts[k].instanceColor)parts[k].instanceColor.needsUpdate=true;g.add(parts[k]);}
+  crowd={parts,data,o,i:0,q:new T.Quaternion(),e:new T.Euler(),m:new T.Matrix4(),m2:new T.Matrix4(),v:new T.Vector3(),sv:new T.Vector3()};updateCrowd(0,true);
   // light towers
   for(const [x,z] of [[-(HW+30),-10],[HW+30,-10],[-(HW+30),110],[HW+30,110]]){add(g,mesh(cyl(0.5,0.7,40,8),M(0x6b7280),x,20,z));const lt=add(g,mesh(box(8,4,1),M(0x2b2b33),x,40,z));lt.lookAt(0,0,50);add(lt,mesh(box(7.4,3.4,0.2),MB(0xfffbe0),0,0,0.5));}
   // jumbotron above far end
@@ -100,10 +112,14 @@ function buildStadium(home,away){if(stadium)scene.remove(stadium);stadium=new T.
   fdLine=new T.Mesh(new T.PlaneGeometry(FW,0.35),new T.MeshBasicMaterial({color:0xffd23f,transparent:true,opacity:0.9,depthWrite:false}));fdLine.rotation.x=-Math.PI/2;fdLine.position.y=0.031;g.add(fdLine);
   routeLine=new T.Line(new T.BufferGeometry(),new T.LineDashedMaterial({color:0xffffff,dashSize:0.8,gapSize:0.5,transparent:true,opacity:0.85}));g.add(routeLine);}
 let hype=0;
-function updateCrowd(t,all){if(!crowd)return;const {bodies,heads,data,o}=crowd;const n=data.length;const per=all?n:Math.ceil(n/3);
-  for(let k=0;k<per;k++){const i=(crowd.i+k)%n;const d=data[i];const b=Math.max(0,Math.sin(t*(4+hype*4)+d.ph))*(d.amp+hype*0.5);
-    o.position.set(d.x,d.y+0.35+b,d.z);o.rotation.set(0,d.face,0);o.scale.set(1,1,1);o.updateMatrix();bodies.setMatrixAt(i,o.matrix);o.position.y=d.y+0.92+b;o.updateMatrix();heads.setMatrixAt(i,o.matrix);}
-  crowd.i=(crowd.i+per)%n;bodies.instanceMatrix.needsUpdate=true;heads.instanceMatrix.needsUpdate=true;}
+function updateCrowd(t,all){if(!crowd)return;const {parts,data,o}=crowd;const n=data.length;const per=all?n:Math.ceil(n/3);
+  for(let k=0;k<per;k++){const i=(crowd.i+k)%n;const d=data[i];const ex=hype*(d.fan?1:0.6);const b=Math.max(0,Math.sin(t*(4+ex*5)+d.ph))*(d.amp+ex*0.45);
+    o.position.set(d.x,d.y+b,d.z);o.rotation.set(0,d.face,0);o.scale.setScalar(d.s);o.updateMatrix();
+    parts.torso.setMatrixAt(i,o.matrix);parts.head.setMatrixAt(i,o.matrix);parts.hair.setMatrixAt(i,o.matrix);parts.eyes.setMatrixAt(i,o.matrix);
+    // arms hinge at the shoulders: down when calm, up and waving when the crowd is hyped
+    const up=Math.min(1,ex*1.3+(Math.sin(t*1.3+d.ph*3)>0.96?1:0))*(2.6+Math.sin(t*9+d.ph)*0.35);
+    o.position.y=d.y+b+0.72*d.s;o.rotation.set(up,d.face,0,'YXZ');o.updateMatrix();parts.arms.setMatrixAt(i,o.matrix);}
+  crowd.i=(crowd.i+per)%n;for(const k in parts)parts[k].instanceMatrix.needsUpdate=true;}
 function drawJumbo(){if(!jumboTex)return;const c=jumboTex.image,x=c.getContext('2d'),w=c.width,h=c.height;x.fillStyle='#0b0b12';x.fillRect(0,0,w,h);
   const side=(t,s,xx)=>{x.fillStyle=hx(t.c1);x.fillRect(xx,40,440,300);x.fillStyle=hx(t.c2);x.font='bold 64px Arial';x.textAlign='center';x.fillText(t.n.toUpperCase().slice(0,12),xx+220,110);x.font='bold 190px Arial';x.fillStyle='#fff';x.fillText(String(s),xx+220,300);};
   side(G_.home,G_.score[0],40);side(G_.away,G_.score[1],w-480);x.fillStyle='#ffd23f';x.font='bold 64px Arial';x.textAlign='center';x.fillText('Q'+G_.q+'  '+clockStr(),w/2,440);jumboTex.needsUpdate=true;}
@@ -331,7 +347,7 @@ let chase=false;
 function updateCamera(dt){
   if(G_.phase==='menu'){const t=performance.now()/1000;camera.position.set(Math.sin(t*0.1)*40,22,50+Math.cos(t*0.1)*70);camera.lookAt(0,0,50);return;}
   const u=user;let carrier=ball.state==='held'?ball.carrier:null;
-  const spectate=(G_.phase==='live'||G_.phase==='after'||G_.phase==='done')&&carrier&&!carrier.isUser&&carrier.role!=='qb'&&(G_.pos==='qb'||!u.fall);
+  const spectate=false;
   if(spectate){const c=carrier;const want=new T.Vector3(c.x+Math.sin(c.yaw)*7,4.2,c.z+Math.cos(c.yaw)*7);if(!chase){camera.position.copy(want);chase=true;}camera.position.lerp(want,1-Math.exp(-dt*4));camera.lookAt(c.x,1.2,c.z);
     $('cross').style.display='none';return;}
   chase=false;$('cross').style.display=G_.phase==='live'?'block':'none';
