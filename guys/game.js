@@ -52,7 +52,7 @@ async function initAccount(){
   const auth=Au.getAuth(app),fs=F.getFirestore(app);fb={Au,F,auth,fs};
   Au.onAuthStateChanged(auth,u=>{
     if(!u){location.replace(HUB+'?next=guys');return;}
-    uid=u.uid;userRef=F.doc(fs,'users',uid);
+    uid=u.uid;userRef=F.doc(fs,'users',uid);if(!window.__hb){window.__hb=1;(function hb(){const go=()=>{if(!document.hidden)F.setDoc(F.doc(fs,'presence',uid),{game:'guys',t:Date.now()}).catch(()=>{});};go();setInterval(go,45000);})();}
     F.onSnapshot(userRef,s=>{if(!s.exists())return;prof=Object.assign({name:u.displayName||'Player'},s.data());onProfile();},()=>toast('Couldn\'t load your profile.'));
   });
 }
