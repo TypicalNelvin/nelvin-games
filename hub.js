@@ -4,6 +4,7 @@ const AV=window.NG_AVATAR;
 
 // ---------- games list: add new games here ----------
 const GAMES=[
+  {id:'truck',name:'Nelly\'s Food Truck',sub:'Cook for hungry students',url:'truck/',cover:'truck/cover.jpg',desc:'Run Nelly\'s Food Truck outside Nelvin High! Take orders at the window, grill burgers and hot dogs, fry fries, and serve them before customers give up. Level up to unlock new food and upgrade your truck after every school day.'},
   {id:'shop',name:'Nelvin Shop Tycoon',sub:'Run your own Nelvin Mart',url:'shop/',cover:'shop/cover.jpg',desc:'Run your own Nelvin Mart! Order stock, fill the shelves with Nelvin Loops, Choco Nelvs and N-Cola, and check out customers at the register. Level up, hire staff and expand into a giant superstore.'},
   {id:'royale',name:'Nelvin Royale',sub:'100-player battle royale',url:'royale/',cover:'royale/cover.jpg',desc:'Drop onto a whole island with 99 other players. Play Solo, Duos or Squads in Build or Zero Build. Revive your team, unlock the Battle Pass and grab skins from the Item Shop.'},
   {id:'downtown',name:'Downtown Nelvin',sub:'15-player battle royale',url:'downtown/',cover:'downtown/cover.jpg',desc:'A fast 15-player battle royale in the towers of Downtown Nelvin. Find chests, grab guns with infinite ammo and outrun the storm. Level up to unlock new gliders.'},
