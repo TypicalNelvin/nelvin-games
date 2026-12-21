@@ -4,6 +4,7 @@ const AV=window.NG_AVATAR;
 
 // ---------- games list: add new games here ----------
 const GAMES=[
+  {id:'football',cat:'sports',name:'Nelvin Gridiron',sub:'First-person football',url:'football/',cover:'football/cover.jpg',desc:'First-person football! Pick any state as your team, then play Quarterback and throw passes, or Wide Receiver and run routes, catch and score. Level up your Player Card to raise your overall.'},
   {id:'truck',name:'Nelly\'s Food Truck',sub:'Cook for hungry students',url:'truck/',cover:'truck/cover.jpg',desc:'Run Nelly\'s Food Truck outside Nelvin High! Take orders at the window, grill burgers and hot dogs, fry fries, and serve them before customers give up. Level up to unlock new food and upgrade your truck after every school day.'},
   {id:'shop',name:'Nelvin Shop Tycoon',sub:'Run your own Nelvin Mart',url:'shop/',cover:'shop/cover.jpg',desc:'Run your own Nelvin Mart! Order stock, fill the shelves with Nelvin Loops, Choco Nelvs and N-Cola, and check out customers at the register. Level up, hire staff and expand into a giant superstore.'},
   {id:'royale',name:'Nelvin Royale',sub:'100-player battle royale',url:'royale/',cover:'royale/cover.jpg',desc:'Drop onto a whole island with 99 other players. Play Solo, Duos or Squads in Build or Zero Build. Revive your team, unlock the Battle Pass and grab skins from the Item Shop.'},
@@ -98,7 +99,8 @@ function renderHome(){
   const avKey=JSON.stringify(p.av||AV.DEFAULT_AV);if(avKey!==headFor){headFor=avKey;try{$('hHead').src=AV.headshot(p.av||AV.DEFAULT_AV);}catch(e){}}
   const recent=(p.recent||[]).map(r=>GAMES.find(g=>g.id===r.id)).filter(Boolean);
   fillRow($('rowContinue'),recent,'Games you play will show up here. Pick one from Discover!');
-  fillRow($('rowDiscover'),GAMES,null,SOON);
+  fillRow($('rowDiscover'),GAMES.filter(g=>!g.cat),null,SOON);
+  fillRow($('rowSports'),GAMES.filter(g=>g.cat==='sports'),null,1);
 }
 function fillRow(row,games,emptyMsg,soon=0){row.innerHTML='';
   if(!games.length&&emptyMsg){const d=document.createElement('div');d.className='empty';d.style.gridColumn='span 3';d.style.minWidth='260px';d.textContent=emptyMsg;row.append(d);}
