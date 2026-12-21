@@ -26,6 +26,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .tk.empty{border-top-color:#9aa0ab;opacity:.9}.th{display:flex;justify-content:space-between;font-size:15px}.ti div{line-height:1.25}
 .pb{height:7px;border-radius:5px;background:#e6e1d2;overflow:hidden;margin-top:6px}.pb i{display:block;height:100%;width:100%}
 #cross{position:fixed;left:50%;top:50%;width:10px;height:10px;margin:-5px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 2px rgba(0,0,0,.35);pointer-events:none;z-index:5}
+#lockHint{position:fixed;left:50%;top:58%;transform:translateX(-50%);background:rgba(42,16,48,.9);border:2px solid #ffd23f;border-radius:12px;padding:9px 16px;font-weight:700;z-index:7;pointer-events:none;display:none;white-space:nowrap}#lockHint.show{display:block}
 #hint{position:fixed;left:50%;top:calc(50% + 18px);transform:translateX(-50%);background:rgba(42,16,48,.85);border-radius:10px;padding:5px 12px;font-weight:700;font-size:15px;pointer-events:none;z-index:6;display:none;white-space:nowrap}
 #holdTxt{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);background:rgba(42,16,48,.85);border-radius:12px;padding:7px 14px;font-weight:700;font-size:16px;z-index:10;pointer-events:none;max-width:90vw;text-align:center}
 #big{position:fixed;left:50%;top:28%;transform:translate(-50%,-50%) scale(.6);opacity:0;transition:all .25s;text-align:center;z-index:30;pointer-events:none;width:92vw}
@@ -55,7 +56,7 @@ button{font:inherit;color:inherit;cursor:pointer}
   <div class="pill">🕒 <span id="clock">Day 1</span></div><div class="pill">🧍 <span id="lineN">0</span></div>
   <div class="pill"><span class="nb">N</span><span id="nbN">0</span></div></div>
 <div id="tickets"></div>
-<div id="cross"></div><div id="hint"></div><div id="holdTxt">Hands empty</div>
+<div id="cross"></div><div id="lockHint">🖱️ Click to start cooking · press <b>Esc</b> to get your mouse back</div><div id="hint"></div><div id="holdTxt">Hands empty</div>
 <div id="big"><div id="bigT" class="ink"></div><div id="bigS" class="ink"></div></div>
 
 <div class="panel" id="startDay"><div class="sheet"><h2>🚚 Nelly's Food Truck</h2><p style="font-size:18px">You're parked outside <b>Nelvin High</b>. Students are hungry!</p>
@@ -64,7 +65,7 @@ button{font:inherit;color:inherit;cursor:pointer}
   <div class="stats"><div><b id="deCash"></b>Earned today</div><div><b id="deServed"></b>Orders served</div><div><b id="deMoney"></b>Your cash</div></div>
   <h3 style="margin:8px 0 0">🛠️ Upgrade your truck</h3><div id="upgGrid"></div><button class="btn" id="deGo">Start next school day</button></div></div>
 <div class="panel" id="help"><div class="sheet"><h2>How to run the truck</h2>
-  <ol><li><b>Look around</b> by dragging the screen (or arrow keys / A D). <b>Click or tap</b> things to use them.</li>
+  <ol><li><b>On a computer:</b> click the screen and the mouse moves your view. Click what's under the dot to use it. Press <b>Esc</b> to get your cursor back.<br><b>On a phone:</b> drag to look around and tap things to use them.</li><li>Put anything down on a counter, then click it to pick it back up. Cooked food can go back on the grill or in the fryer to stay warm, but it will still burn!</li>
   <li>Click the customer at the <b>window</b> to take their order. It shows up as a ticket on the left. They wait <b>1 minute</b>, then leave!</li>
   <li><b>Burger:</b> grab a bun and put it on the <b>Prep Board</b>. Grab a frozen patty from the freezer behind you, put it on the <b>grill</b> (30 sec), then put the cooked patty on the bun. Add toppings, then click the board to pick it up.</li>
   <li><b>Hot dog:</b> same thing, with a hot dog bun and a hot dog.</li>

@@ -102,11 +102,12 @@ function labelSprite(t,s=0.42){const tx=cvs(256,64,(x,w,h)=>{x.fillStyle='rgba(2
   const sp=new T.Sprite(new T.SpriteMaterial({map:tx,transparent:true,depthWrite:false}));s*=0.5;sp.scale.set(s*4,s,1);return sp;}
 const ST={};let grillSlots=[],fryerSlots=[],board=null,boardG=null,tray=[],trayG=null,sodaM=null,shakeM=null;
 const W2=1.25,FZ=-1.25,BZ=1.6;// truck half-width, front z, back z
+function surf(m){m.userData.st='surface';m.userData.label='Counter';clickables.push(m);return m;}
 function buildTruck(){const g=new T.Group();scene.add(g);
   // floor, walls, ceiling
   add(g,mesh(box(W2*2+0.2,0.1,BZ-FZ+0.2),M(0x5a6270),0,-0.05,(BZ+FZ)/2));
   const tread=cvs(128,128,(x,w,h)=>{x.fillStyle='#8a93a0';x.fillRect(0,0,w,h);x.fillStyle='#a8b0bc';for(let i=0;i<8;i++)for(let j=0;j<8;j++){x.save();x.translate(i*16+8,j*16+8);x.rotate((i+j)%2?0.6:-0.6);x.fillRect(-5,-1.5,10,3);x.restore();}});tread.wrapS=tread.wrapT=T.RepeatWrapping;tread.repeat.set(3,4);
-  const fl=new T.Mesh(new T.PlaneGeometry(W2*2,BZ-FZ),new T.MeshToonMaterial({map:tread,gradientMap:AV.GRAD}));fl.rotation.x=-Math.PI/2;fl.position.set(0,0.005,(BZ+FZ)/2);g.add(fl);
+  const fl=new T.Mesh(new T.PlaneGeometry(W2*2,BZ-FZ),new T.MeshToonMaterial({map:tread,gradientMap:AV.GRAD}));fl.rotation.x=-Math.PI/2;fl.position.set(0,0.005,(BZ+FZ)/2);g.add(fl);surf(fl);fl.userData.label='Floor';
   const wallM=M(0xfff3d6),body=M(0xff5fa2);
   for(const s of [-1,1])add(g,mesh(box(0.08,2.5,BZ-FZ),wallM,s*(W2+0.04),1.25,(BZ+FZ)/2));add(g,mesh(box(W2*2,2.5,0.08),wallM,0,1.25,BZ+0.04));
   add(g,mesh(box(W2*2+0.2,0.08,BZ-FZ+0.2),M(0xf4f4f8),0,2.5,(BZ+FZ)/2));for(let z=-0.8;z<1.4;z+=0.7)add(g,mesh(box(1.4,0.03,0.18),MB(0xffffff),0,2.46,z));
@@ -120,13 +121,13 @@ function buildTruck(){const g=new T.Group();scene.add(g);
   // counters
   const ctr=M(0xc9d0d9),ctrTop=M(0xe6ebf0);
   // LEFT: grill + fryer
-  add(g,mesh(box(0.7,0.9,2.0),ctr,-W2+0.35,0.45,-0.1));add(g,mesh(box(0.72,0.04,2.02),ctrTop,-W2+0.35,0.92,-0.1));
+  add(g,mesh(box(0.7,0.9,2.0),ctr,-W2+0.35,0.45,-0.1));surf(add(g,mesh(box(0.72,0.04,2.02),ctrTop,-W2+0.35,0.92,-0.1)));
   const grill=add(g,new T.Group());grill.position.set(-W2+0.35,0.94,-0.55);add(grill,outline(mesh(box(0.62,0.06,0.9),MAT.dark,0,0.03,0),0.01));for(let i=0;i<8;i++)add(grill,mesh(box(0.6,0.004,0.02),M(0x555560),0,0.062,-0.4+i*0.115));
   add(grill,mesh(box(0.62,0.25,0.05),MAT.steel,0,0.15,-0.46));station(grill,'grill','Grill');ST.grill=grill;
   const fryer=add(g,new T.Group());fryer.position.set(-W2+0.35,0.94,0.5);add(fryer,outline(mesh(box(0.6,0.12,0.7),MAT.steel,0,0.06,0),0.01));
   const oil=add(fryer,mesh(box(0.5,0.02,0.6),M(0xe0b040),0,0.12,0));station(fryer,'fryer','Fryer');ST.fryer=fryer;ST.oil=oil;
   // RIGHT: ingredient bins + condiments + board
-  add(g,mesh(box(0.7,0.9,2.2),ctr,W2-0.35,0.45,0.0));add(g,mesh(box(0.72,0.04,2.22),ctrTop,W2-0.35,0.92,0.0));
+  add(g,mesh(box(0.7,0.9,2.2),ctr,W2-0.35,0.45,0.0));surf(add(g,mesh(box(0.72,0.04,2.22),ctrTop,W2-0.35,0.92,0.0)));
   const bin=(id,label,col,z,fill)=>{const b=add(g,new T.Group());b.position.set(W2-0.25,0.94,z);add(b,outline(mesh(box(0.42,0.14,0.28),MAT.steel,0,0.07,0),0.008));
     const f=add(b,new T.Group());fill(f);f.position.y=0.1;const lb=add(b,labelSprite(label,0.12));lb.position.set(-0.15,0.32,0);station(b,id,label);ST[id]=b;return b;};
   bin('buns','Burger Buns',0,-0.85,f=>{for(let i=0;i<3;i++){const m=burgerModel([],false);m.scale.setScalar(0.8);m.position.set(-0.1+i*0.1,0,0);f.add(m);}});
@@ -147,7 +148,7 @@ function buildTruck(){const g=new T.Group();scene.add(g);
   boardG=add(g,new T.Group());boardG.position.set(0.55,0.94,-0.85);add(boardG,outline(mesh(box(0.5,0.04,0.36),M(0xd9a45a),0,0.02,0),0.01));add(boardG,labelSprite('Prep Board',0.11)).position.set(0,0.34,-0.1);
   station(boardG,'board','Prep Board');boardG.userData.food=add(boardG,new T.Group());boardG.userData.food.position.y=0.04;
   // front counter under window
-  add(g,mesh(box(W2*2-0.7,0.9,0.5),ctr,0,0.45,FZ+0.3));add(g,mesh(box(W2*2-0.7,0.04,0.52),ctrTop,0,0.92,FZ+0.3));
+  add(g,mesh(box(W2*2-0.7,0.9,0.5),ctr,0,0.45,FZ+0.3));surf(add(g,mesh(box(W2*2-0.7,0.04,0.52),ctrTop,0,0.92,FZ+0.3)));
   // serving tray + bell at window
   trayG=add(g,new T.Group());trayG.position.set(-0.35,0.95,-0.95);add(trayG,outline(mesh(box(0.6,0.03,0.36),M(0xd93636),0,0.015,0),0.01));add(trayG,labelSprite('Serving Tray',0.11)).position.set(0,0.34,-0.05);
   station(trayG,'tray','Serving Tray');trayG.userData.food=add(trayG,new T.Group());trayG.userData.food.position.y=0.03;
@@ -160,13 +161,13 @@ function buildTruck(){const g=new T.Group();scene.add(g);
     for(let i=0;i<3;i++){if(id==='patties')add(b,mesh(cyl(0.07,0.07,0.02,12),M(col),0,0.12+i*0.022,0));else if(id==='dogs')add(b,mesh(G('dog',()=>{const c=new T.CapsuleGeometry(0.022,0.2,6,10);c.rotateZ(Math.PI/2);return c;}),M(col),0,0.13,-0.1+i*0.08)).rotation.y=Math.PI/2;else add(b,mesh(box(0.14,0.04,0.1),M(col),0,0.13+i*0.045,0));}
     add(b,labelSprite(label,0.1)).position.set(0,0.3+(fzItems.findIndex(f=>f[0]===id)%2)*0.1,0);station(b,id,label);ST[id]=b;}
   const rg=add(fz,new T.Group());rg.position.set(0.55,1.02,0);ST.frings=rg;
-  const cups=add(g,new T.Group());cups.position.set(0.25,0.94,BZ-0.3);add(g,mesh(box(1.3,0.9,0.6),ctr,0.6,0.45,BZ-0.3));add(g,mesh(box(1.32,0.04,0.62),ctrTop,0.6,0.92,BZ-0.3));
+  const cups=add(g,new T.Group());cups.position.set(0.25,0.94,BZ-0.3);add(g,mesh(box(1.3,0.9,0.6),ctr,0.6,0.45,BZ-0.3));surf(add(g,mesh(box(1.32,0.04,0.62),ctrTop,0.6,0.92,BZ-0.3)));
   for(let i=0;i<4;i++)add(cups,mesh(cyl(0.045,0.035,0.15,12),MAT.cup,0,0.075+i*0.03,0));add(cups,labelSprite('Cups',0.1)).position.set(0,0.4,0);station(cups,'cups','Cups');ST.cups=cups;
   const soda=add(g,new T.Group());soda.position.set(0.65,0.94,BZ-0.3);add(soda,outline(mesh(box(0.38,0.6,0.4),M(0x3f8bff),0,0.3,0.05),0.01));add(soda,mesh(box(0.3,0.25,0.02),MB(0x9fd8ff),0,0.42,-0.15));
   add(soda,mesh(box(0.06,0.05,0.06),MAT.dark,0,0.22,-0.17));add(soda,labelSprite('Soda',0.1)).position.set(0,0.75,0);station(soda,'soda','Soda Machine');ST.soda=soda;
   const sh=add(g,new T.Group());sh.position.set(1.05,0.94,BZ-0.3);add(sh,outline(mesh(box(0.3,0.55,0.38),M(0xff9fc8),0,0.27,0.04),0.01));add(sh,mesh(cyl(0.06,0.06,0.15,10),MAT.steel,0,0.5,-0.1));
   add(sh,labelSprite('Shakes',0.1)).position.set(0,0.72,0);station(sh,'shaker','Milkshake Machine');ST.shaker=sh;
-  const tr=add(g,new T.Group());tr.position.set(-W2+0.3,0,BZ-0.3);add(tr,outline(mesh(cyl(0.2,0.17,0.55,14),M(0x3d9e4a),0,0.27,0),0.01));add(tr,labelSprite('🗑️ Trash',0.11)).position.set(0,0.8,0);station(tr,'trash','Trash');ST.trash=tr;
+  const tr=add(g,new T.Group());tr.position.set(0.02,0,0.82);add(tr,outline(mesh(cyl(0.2,0.17,0.62,14),M(0x3d9e4a),0,0.31,0),0.01));add(tr,mesh(cyl(0.205,0.205,0.05,14),M(0x2e7a38),0,0.63,0));add(tr,labelSprite('🗑️ Trash',0.12)).position.set(0,0.82,0);station(tr,'trash','Trash');ST.trash=tr;
   // cooking slot visual groups
   ST.grillFood=add(grill,new T.Group());ST.grillFood.position.y=0.065;ST.fryFood=add(fryer,new T.Group());ST.fryFood.position.y=0.13;ST.sodaCup=add(soda,new T.Group());ST.sodaCup.position.set(0,0.0,-0.12);ST.shakeCup=add(sh,new T.Group());ST.shakeCup.position.set(0,0,-0.12);
   return g;}
@@ -239,6 +240,8 @@ function interact(id){if(!dayOn&&id!=='trash'){return;}
   if(!unlocked(id)){toast('🔒 Unlocks at level '+({cheese:2,lettuce:4,tomato:4,pickles:8,onions:8,soda:3,cups:3,shaker:7,fnugs:5,frings:6}[id]));sfx('no');return;}
   const H=held;
   switch(id){
+  case 'surface':if(!H)return;placeAt(lastHit.pt);return;
+  case 'placed':{const p=lastHit&&lastHit.p;if(!p)return;if(H)return busy();scene.remove(p.m);placed.splice(placed.indexOf(p),1);setHeld(p.h);sfx('pick');return;}
   case 'window':{const c=line[0];if(!c||c.moving)return;if(waiting.length>=WAIT.length){toast('Too many orders waiting! Serve some first.');return;}
     c.order=genOrder();c.max=S.patience2?120:60;c.patience=c.max;line.shift();waiting.push(c);c.state='waiting';bubble(c,c.order.map(i=>FOODS[i.f].e).join(''));sfx('ding');renderTickets();return;}
   case 'buns':if(H)return busy();setHeld({k:'bun'});sfx('pick');return;
@@ -249,10 +252,10 @@ function interact(id){if(!dayOn&&id!=='trash'){return;}
   case 'fnugs':if(H)return busy();setHeld({k:'frozen',f:'nuggets'});sfx('pick');return;
   case 'frings':if(H)return busy();setHeld({k:'frozen',f:'rings'});sfx('pick');return;
   case 'cups':if(H)return busy();setHeld({k:'cup',f:null,full:false});sfx('pick');return;
-  case 'grill':{if(H&&(H.k==='patty'||H.k==='dog')&&H.s==='raw'){if(grill.length>=grillMax()){toast('The grill is full!');sfx('no');return;}grill.push({k:H.k,t:0});setHeld(null);refreshGrill();sfx('sizzle');return;}
+  case 'grill':{if(H&&(H.k==='patty'||H.k==='dog')&&H.s!=='burnt'){if(grill.length>=grillMax()){toast('The grill is full!');sfx('no');return;}grill.push({k:H.k,t:H.s==='raw'?0:COOK});setHeld(null);refreshGrill();sfx('sizzle');if(H.s!=='raw')toast('Keeping it warm. Don\'t let it burn! 🔥');return;}
     if(!H){const i=grill.findIndex(c=>c.t>=COOK);if(i<0){if(grill.length)toast('Still cooking… ⏳ '+Math.ceil(COOK-Math.max(...grill.map(c=>c.t)))+'s');return;}const c=grill.splice(i,1)[0];setHeld({k:c.k,s:cookState(c.t)});refreshGrill();sfx('pick');return;}
     toast('Put raw patties or hot dogs on the grill.');sfx('no');return;}
-  case 'fryer':{if(H&&H.k==='frozen'){if(fry.length>=fryMax()){toast('The fryer is full!');sfx('no');return;}fry.push({f:H.f,t:0});setHeld(null);refreshFry();sfx('sizzle');return;}
+  case 'fryer':{if(H&&(H.k==='frozen'||(H.k==='food'&&['fries','nuggets','rings'].includes(H.f)&&!H.burnt))){if(fry.length>=fryMax()){toast('The fryer is full!');sfx('no');return;}fry.push({f:H.f,t:H.k==='frozen'?0:COOK});setHeld(null);refreshFry();sfx('sizzle');if(H.k==='food')toast('Keeping it warm. Don\'t let it burn! 🔥');return;}
     if(!H){const i=fry.findIndex(c=>c.t>=COOK);if(i<0){if(fry.length)toast('Still frying… ⏳ '+Math.ceil(COOK-Math.max(...fry.map(c=>c.t)))+'s');return;}const c=fry.splice(i,1)[0];
       if(cookState(c.t)==='burnt'){toast('Those got burnt! 🔥 Throw them away.');setHeld({k:'food',f:c.f,burnt:true});}else setHeld({k:'food',f:c.f});refreshFry();sfx('pick');return;}
     toast('Put frozen food in the fryer.');sfx('no');return;}
@@ -296,7 +299,7 @@ function updateTickets(){for(const c of waiting){if(!c.tkEl)continue;const k=c.p
 // ---------------- day flow ----------------
 function startDay(){dayOn=true;dayT=0;spawnT=1.5;stats={cash:0,served:0,lost:0};$('dayEnd').classList.remove('show');$('startDay').classList.remove('show');sfx('bell');big('DAY '+S.day,'School\'s out soon. Get cooking!');renderTickets();}
 function endDay(){dayOn=false;for(const c of custs.slice())if(c.state!=='leave'){c.state='leave';c.tx=rand(9,14)*(Math.random()<0.5?-1:1);}line.length=0;waiting.length=0;renderTickets();
-  grill.length=0;fry.length=0;refreshGrill();refreshFry();sodaFill=null;shakeFill=null;cupVisual();board=null;refreshBoard();tray=[];refreshTray();setHeld(null);
+  grill.length=0;fry.length=0;refreshGrill();refreshFry();sodaFill=null;shakeFill=null;cupVisual();board=null;refreshBoard();tray=[];refreshTray();setHeld(null);for(const p of placed)scene.remove(p.m);placed.length=0;
   $('deTitle').textContent='Day '+S.day+' done! 🔔';$('deCash').textContent=money(stats.cash);$('deServed').textContent=stats.served;S.day++;S.best=Math.max(S.best||0,stats.cash);saveNow();renderUpg();$('dayEnd').classList.add('show');sfx('bell');}
 function renderUpg(){const g=$('upgGrid');g.innerHTML='';$('deMoney').textContent=money(S.cash);
   for(const [k,u] of Object.entries(UPG)){const l=S.upg[k];const b=document.createElement('button');b.className='up';const max=l>=u.max;
@@ -307,7 +310,7 @@ function renderUpg(){const g=$('upgGrid');g.innerHTML='';$('deMoney').textConten
   nb.querySelector('.uc').innerHTML=S.patience2?'✔ OWNED':'<span class="nb">N</span> 10 N Bucks';
   nb.onclick=async()=>{if(S.patience2)return;if(!confirm('Spend 10 N Bucks so customers wait 2 minutes?'))return;const ok=await spendNB(10);if(!ok){toast('You need 10 N Bucks. Play any Nelvin game to earn 1 per minute.');sfx('no');return;}
     S.patience2=true;saveNow();sfx('level');toast('⏳ Customers now wait 2 minutes!');renderUpg();};g.append(nb);}
-$('deGo').onclick=()=>startDay();$('sdGo').onclick=()=>{initAudio();startDay();};
+$('deGo').onclick=()=>{startDay();if(!isTouch)lock();};$('sdGo').onclick=()=>{initAudio();startDay();if(!isTouch)lock();};
 
 // ---------------- HUD ----------------
 function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('show'),2300);}
@@ -319,19 +322,31 @@ function hud(){$('cash').textContent=money(S.cash);$('lvl').textContent=S.lvl;$(
 
 // ---------------- picking ----------------
 const ray=new T.Raycaster();const ndc=new T.Vector2();let hover=null;
-function pickAt(x,y){ndc.set(x/innerWidth*2-1,-(y/innerHeight)*2+1);ray.setFromCamera(ndc,camera);ray.far=4.5;
-  const objs=clickables.concat(line[0]?[line[0].g]:[]);const hit=ray.intersectObjects(objs,true).find(h=>h.object.visible&&!h.object.isSprite);if(!hit)return null;
-  let o=hit.object;while(o&&!o.userData.st&&o!==scene){if(line[0]&&o===line[0].g)return 'window';o=o.parent;}return o?o.userData.st:null;}
-function stationLabel(id){if(id==='window')return '📝 Take order';const g=clickables.find(c=>c.userData.st===id);let l=g?g.userData.label:id;
+function pickAt(x,y){camera.updateMatrixWorld();ndc.set(x/innerWidth*2-1,-(y/innerHeight)*2+1);ray.setFromCamera(ndc,camera);ray.far=4.5;
+  const objs=clickables.concat(placed.map(p=>p.m),line[0]?[line[0].g]:[]);const hit=ray.intersectObjects(objs,true).find(h=>h.object.visible&&!h.object.isSprite);if(!hit)return null;
+  let o=hit.object;while(o&&!o.userData.st&&o!==scene){if(line[0]&&o===line[0].g){lastHit={id:'window'};return 'window';}if(o.userData.placed){lastHit={id:'placed',p:o.userData.placed};return 'placed';}o=o.parent;}
+  lastHit=o?{id:o.userData.st,pt:hit.point.clone()}:null;return o?o.userData.st:null;}
+let lastHit=null;const placed=[];
+function placeAt(pt){const H=held;const m=heldModel(H);m.position.set(pt.x,pt.y+0.005,pt.z);m.rotation.y=Math.random()*6;scene.add(m);const p={h:H,m};m.userData.placed=p;placed.push(p);setHeld(null);sfx('pick');}
+function stationLabel(id){if(id==='window')return '📝 Take order';if(id==='placed')return lastHit&&lastHit.p?(held?'Hands full':'Pick up '+heldName(lastHit.p.h)):'';if(id==='surface')return held?'Put '+heldName(held).toLowerCase()+' down here':'';const g=clickables.find(c=>c.userData.st===id);let l=g?g.userData.label:id;
   if(!unlocked(id))return '🔒 '+l;if(id==='grill'&&grill.length)l+=' · '+grill.map(c=>c.t<COOK?Math.ceil(COOK-c.t)+'s':cookState(c.t)==='burnt'?'🔥':'✔').join(' ');
   if(id==='fryer'&&fry.length)l+=' · '+fry.map(c=>c.t<COOK?Math.ceil(COOK-c.t)+'s':cookState(c.t)==='burnt'?'🔥':'✔').join(' ');return l;}
 
 // ---------------- input: look around + click ----------------
-let yaw=0,pitch=-0.12,ptr=null;const isTouch=matchMedia('(pointer:coarse)').matches||'ontouchstart' in window;
-$('c').addEventListener('pointerdown',e=>{initAudio();ptr={id:e.pointerId,x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,moved:0};});
-addEventListener('pointermove',e=>{if(!isTouch&&!ptr){const id=pickAt(e.clientX,e.clientY);hover=id;}
-  if(ptr&&e.pointerId===ptr.id){const dx=e.clientX-ptr.x,dy=e.clientY-ptr.y;ptr.moved+=Math.abs(dx)+Math.abs(dy);if(ptr.moved>6){const s=isTouch?0.006:0.005;yaw-=dx*s;pitch=clamp(pitch-dy*s,-1.15,0.9);}ptr.x=e.clientX;ptr.y=e.clientY;}});
+let yaw=0,pitch=-0.12,ptr=null,locked=false;const isTouch=matchMedia('(pointer:coarse)').matches||'ontouchstart' in window;
+const canvas=$('c');
+function lock(){try{const r=canvas.requestPointerLock&&canvas.requestPointerLock();if(r&&r.catch)r.catch(()=>{});}catch(e){}}
+function unlock(){try{if(document.pointerLockElement)document.exitPointerLock();}catch(e){}}
+document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockElement===canvas;updateLockHint();});
+function updateLockHint(){$('lockHint').classList.toggle('show',!isTouch&&!locked&&started&&!anyPanel());}
+const anyPanel=()=>[...document.querySelectorAll('.panel')].some(p=>p.classList.contains('show'));
+canvas.addEventListener('pointerdown',e=>{initAudio();
+  if(e.pointerType==='mouse'&&!isTouch){if(!locked){lock();return;}if(e.button===0){const id=pickAt(innerWidth/2,innerHeight/2);if(id)interact(id);}return;}
+  ptr={id:e.pointerId,x:e.clientX,y:e.clientY,moved:0};});
+addEventListener('mousemove',e=>{if(!locked)return;yaw-=e.movementX*0.0024;pitch=clamp(pitch-e.movementY*0.0024,-1.15,0.9);});
+addEventListener('pointermove',e=>{if(ptr&&e.pointerId===ptr.id){const dx=e.clientX-ptr.x,dy=e.clientY-ptr.y;ptr.moved+=Math.abs(dx)+Math.abs(dy);if(ptr.moved>6){yaw-=dx*0.006;pitch=clamp(pitch-dy*0.006,-1.15,0.9);}ptr.x=e.clientX;ptr.y=e.clientY;}});
 addEventListener('pointerup',e=>{if(ptr&&e.pointerId===ptr.id){if(ptr.moved<=8){const id=pickAt(e.clientX,e.clientY);if(id)interact(id);}ptr=null;}});
+new MutationObserver(()=>{if(anyPanel())unlock();updateLockHint();}).observe(document.body,{subtree:true,attributes:true,attributeFilter:['class']});
 addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(k==='a'||k==='arrowleft')keys.l=1;if(k==='d'||k==='arrowright')keys.r=1;if(k==='w'||k==='arrowup')keys.u=1;if(k==='s'||k==='arrowdown')keys.d=1;
   if(k===' '||k==='e'){const id=pickAt(innerWidth/2,innerHeight/2);if(id)interact(id);e.preventDefault();}});
 const keys={};addEventListener('keyup',e=>{const k=e.key.toLowerCase();if(k==='a'||k==='arrowleft')keys.l=0;if(k==='d'||k==='arrowright')keys.r=0;if(k==='w'||k==='arrowup')keys.u=0;if(k==='s'||k==='arrowdown')keys.d=0;});
@@ -353,12 +368,12 @@ function step(dt){if(!started)return;
   for(const c of custs.slice())custStep(c,dt);
   ST.oil.material.color.setHex(fry.length&&((performance.now()/120)|0)%2?0xf2c24a:0xe0b040);
   updateTickets();hud();
-  const id=isTouch?null:(hover||pickAt(innerWidth/2,innerHeight/2));$('hint').textContent=id?stationLabel(id):'';$('hint').style.display=id?'block':'none';
+  const id=isTouch?null:pickAt(innerWidth/2,innerHeight/2);$('hint').textContent=id?stationLabel(id):'';$('hint').style.display=id?'block':'none';
   if(outside&&outside.userData.flag){flagT+=dt;outside.userData.flag.rotation.y=Math.sin(flagT*2)*0.15;}}
 function ready(){buildTruck();outside=buildOutside();refreshLocks();setHeld(null);renderTickets();started=true;$('loading').style.display='none';
-  $('sdDay').textContent='Day '+S.day;$('startDay').classList.add('show');scene.add(camera);}
-$('helpBtn').onclick=()=>$('help').classList.add('show');$('helpOk').onclick=()=>$('help').classList.remove('show');
-$('nBtn').onclick=()=>$('leave').classList.add('show');$('leaveNo').onclick=()=>$('leave').classList.remove('show');$('leaveYes').onclick=()=>{saveNow();location.href=HUB;};
+  $('sdDay').textContent='Day '+S.day;$('startDay').classList.add('show');scene.add(camera);updateLockHint();}
+$('helpBtn').onclick=()=>{unlock();$('help').classList.add('show');};$('helpOk').onclick=()=>$('help').classList.remove('show');
+$('nBtn').onclick=()=>{unlock();$('leave').classList.add('show');};$('leaveNo').onclick=()=>$('leave').classList.remove('show');$('leaveYes').onclick=()=>{saveNow();location.href=HUB;};
 addEventListener('beforeunload',()=>{if(started)saveNow();});
 
 // ---------------- audio ----------------
@@ -373,7 +388,7 @@ function sfx(n){if(!ac)return;const t=ac.currentTime;try{({pick(){tone(500,0.06,
 
 function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=w<h?85:70;camera.updateProjectionMatrix();}addEventListener('resize',resize);resize();
 let last=performance.now();function frame(now){requestAnimationFrame(frame);let dt=(now-last)/1000;last=now;if(dt>0.05)dt=0.05;if(dt<0)dt=0;step(dt);renderer.render(scene,camera);}
-window.__nft={step,get S(){return S;},interact,get line(){return line;},get waiting(){return waiting;},get tray(){return tray;},get held(){return held;},startDay,render:()=>renderer.render(scene,camera),setLook:(y,p)=>{yaw=y;pitch=p;},get grill(){return grill;},get fry(){return fry;}};
+window.__nft={pickAt,get placed(){return placed;},get lastHit(){return lastHit;},step,get S(){return S;},interact,get line(){return line;},get waiting(){return waiting;},get tray(){return tray;},get held(){return held;},startDay,render:()=>renderer.render(scene,camera),setLook:(y,p)=>{yaw=y;pitch=p;},get grill(){return grill;},get fry(){return fry;}};
 initAccount().catch(()=>toast('Couldn\'t connect. Check your internet and refresh.'));
 requestAnimationFrame(frame);
 })();
