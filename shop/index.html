@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Nelvin Shop Tycoon</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;font-family:"Fredoka",system-ui,Arial,sans-serif;color:#fff;background:#9fd3ff;touch-action:none}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+button{font:inherit;color:inherit;cursor:pointer}
+.ink{text-shadow:0 3px 0 #1b1530,2px 2px 0 #1b1530,-2px 2px 0 #1b1530}
+.btn{border:0;border-radius:12px;padding:10px 20px;font-weight:700;font-size:18px;color:#1b1530;background:linear-gradient(#ffe86a,#ffc21a);box-shadow:0 4px 0 #a87a00}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #a87a00}.btn:disabled{filter:grayscale(1);opacity:.6}.btn.gray{background:linear-gradient(#e2e2ea,#a9a9b8);box-shadow:0 4px 0 #6c6c78}
+#nBtn{position:fixed;left:12px;top:12px;z-index:30;width:50px;height:50px;border-radius:14px;border:3px solid #1b1530;background:linear-gradient(145deg,#ffd23f,#ff8a1f);font:700 28px "Fredoka",Arial;color:#1b1530;box-shadow:0 4px 0 #1b1530;transform:rotate(-6deg);padding:0}
+#top{position:fixed;left:74px;right:12px;top:12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;pointer-events:none;z-index:10}
+.pill{background:rgba(27,21,48,.78);border-radius:12px;padding:7px 12px;font-weight:700;font-size:17px;display:flex;align-items:center;gap:8px}
+#money{color:#7dffa8;font-size:22px}
+.lv{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:linear-gradient(145deg,#d08bff,#6b3bff);border:2px solid #fff;font-size:16px}
+.bw{width:90px;height:8px;border-radius:6px;background:rgba(255,255,255,.2);overflow:hidden}.bw i{display:block;height:100%;background:linear-gradient(90deg,#d08bff,#ffd23f)}
+#rep{transition:width .4s}
+.nb{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#b8ffcf,#2fd27a 55%,#139a52);color:#0b3a20;font-weight:700;font-size:13px;font-style:italic;border:2px solid #0b3a20}
+#side{position:fixed;right:12px;top:72px;display:flex;flex-direction:column;gap:8px;z-index:10}
+.sb{width:62px;height:62px;border-radius:16px;border:3px solid #1b1530;background:#fff;color:#1b1530;font-size:26px;display:grid;place-items:center;box-shadow:0 4px 0 #1b1530;padding:0;line-height:1}
+.sb small{display:block;font-size:10px;font-weight:700;margin-top:-4px}
+#act{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);display:none;align-items:center;gap:10px;background:rgba(27,21,48,.85);border:3px solid #ffd23f;border-radius:14px;padding:10px 16px;font-weight:700;font-size:16px;z-index:12;max-width:92vw;text-align:center}
+#act.show{display:flex}#act kbd{background:#ffd23f;color:#1b1530;border-radius:7px;padding:1px 9px;font:inherit}
+#regHint{position:fixed;left:50%;top:76px;transform:translateX(-50%);background:#ff5a8a;border-radius:12px;padding:6px 14px;font-weight:700;display:none;z-index:9}#regHint.show{display:block;animation:pulse 1s infinite}
+@keyframes pulse{50%{transform:translateX(-50%) scale(1.06)}}
+.panel{position:fixed;inset:0;z-index:40;background:rgba(10,5,25,.6);display:none;place-items:center;padding:14px}.panel.show{display:grid}
+.sheet{width:min(820px,100%);max-height:92vh;display:flex;flex-direction:column;background:#2a1f4a;border:3px solid #ffd23f;border-radius:20px;padding:16px}
+.sheet h2{margin:0;font-size:26px}.shd{display:flex;align-items:center;gap:10px;margin-bottom:8px}.shd .sp{flex:1}
+.close{width:40px;height:40px;border-radius:12px;border:0;background:rgba(255,255,255,.15);font-size:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;overflow-y:auto;touch-action:pan-y;padding:4px}
+.pc{border:0;text-align:left;background:rgba(255,255,255,.1);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:3px}
+.pc.wide{grid-column:1/-1}.pc.lock{opacity:.5}.pc.on{background:rgba(125,255,168,.25)}
+.pi{font-size:30px;line-height:1}.pn{font-weight:700;font-size:16px}.pd{font-size:13px;opacity:.85}
+.pq{display:flex;align-items:center;gap:10px;margin-top:4px}.pq button{width:36px;height:32px;border-radius:9px;border:0;background:#ffd23f;color:#1b1530;font-size:20px;font-weight:700}.pq b{min-width:18px;text-align:center;font-size:18px}
+.foot{display:flex;align-items:center;gap:10px;margin-top:10px}.foot .sp{flex:1}
+#help ol{margin:0;padding-left:22px;line-height:1.6;font-size:16px}
+#daySum .sheet{width:min(420px,100%);text-align:center}.ds{display:grid;grid-template-columns:1fr auto;gap:6px 14px;margin:12px 0;text-align:left;font-size:17px}.ds b{text-align:right}
+#big{position:fixed;left:50%;top:30%;transform:translate(-50%,-50%) scale(.6);opacity:0;transition:all .25s;text-align:center;z-index:30;pointer-events:none;width:92vw}
+#big.pop{opacity:1;transform:translate(-50%,-50%) scale(1)}#bigT{font-size:clamp(28px,6vw,52px);font-weight:700;color:#ffd23f}#bigS{font-size:18px;font-weight:600;margin-top:4px}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%) translateY(200px);background:#1b1530;border:2px solid #ffd23f;border-radius:14px;padding:10px 18px;font-weight:600;z-index:90;transition:transform .25s;text-align:center;max-width:90vw}
+#toast.show{transform:translateX(-50%) translateY(0)}
+#touchUI{display:none;position:fixed;inset:0;z-index:5}#touchUI.show{display:block}
+#joyZone{position:fixed;left:0;bottom:0;width:50vw;height:60vh}#lookZone{position:fixed;right:0;bottom:0;width:50vw;height:60vh}
+#joyBase{position:fixed;width:110px;height:110px;margin:-55px 0 0 -55px;border-radius:50%;background:rgba(255,255,255,.15);border:2px solid rgba(255,255,255,.5);display:none;pointer-events:none}#joyBase.on{display:block}
+#joyKnob{position:absolute;left:30px;top:30px;width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,.7)}
+#loading,#err{position:fixed;inset:0;display:grid;place-items:center;background:#2a1f4a;z-index:99;font-size:22px;font-weight:700}#err{display:none}
+#leave{z-index:95}
+@media (max-width:640px){#top .pill{font-size:14px;padding:5px 9px}#money{font-size:18px}.bw{width:60px}.sb{width:54px;height:54px;font-size:22px}#act{bottom:20px;font-size:14px}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<button id="nBtn" title="Leave">N</button>
+<div id="top"><div class="pill"><span id="money">$0</span></div>
+  <div class="pill"><span class="lv" id="lvl">1</span><div><div style="font-size:11px">STORE LEVEL</div><div class="bw"><i id="xpBar"></i></div></div></div>
+  <div class="pill">⭐<div><div style="font-size:11px">REPUTATION</div><div class="bw"><i id="rep"></i></div></div></div>
+  <div class="pill">🕒 <span id="clock">Day 1</span></div><div class="pill">🧍 <span id="qN">0</span></div>
+  <div class="pill"><span class="nb">N</span><span id="nbN">0</span></div></div>
+<div id="side"><button class="sb" id="bOrder" title="Order stock">📦<small>ORDER</small></button><button class="sb" id="bBuild" title="Build">🔨<small>BUILD</small></button><button class="sb" id="bStaff" title="Staff">👥<small>STAFF</small></button><button class="sb" id="bHelp" title="How to play">❓<small>HELP</small></button></div>
+<div id="regHint">🧍 Customers are waiting! Stand on the blue ring at the register.</div>
+<div id="act"><kbd>E</kbd><span id="actTxt"></span></div>
+<div id="big"><div id="bigT" class="ink"></div><div id="bigS" class="ink"></div></div>
+
+<div class="panel" id="order"><div class="sheet"><div class="shd"><h2>📦 Order stock</h2><div class="sp"></div><button class="close">✕</button></div>
+  <div class="grid" id="orderGrid"></div>
+  <div class="foot"><div>Total: <b id="orderTot">$0</b></div><div class="sp"></div><button class="btn" id="orderGo">Order</button></div></div></div>
+<div class="panel" id="build"><div class="sheet"><div class="shd"><h2>🔨 Build</h2><div class="sp"></div><button class="close">✕</button></div>
+  <div id="buildInfo" style="opacity:.85;margin-bottom:8px"></div><div class="grid" id="buildGrid"></div></div></div>
+<div class="panel" id="staffP"><div class="sheet"><div class="shd"><h2>👥 Staff</h2><div class="sp"></div><button class="close">✕</button></div>
+  <div class="grid" id="staffGrid"></div></div></div>
+<div class="panel" id="help"><div class="sheet"><div class="shd"><h2>🛒 Welcome to your Nelvin Mart!</h2><div class="sp"></div><button class="close">✕</button></div>
+  <ol><li>Tap <b>📦 ORDER</b> and buy boxes of stock. They're dropped at the yellow <b>DELIVERIES</b> spot by the door.</li>
+  <li>Walk to a box and press <b>E</b> (or tap the button) to pick it up.</li>
+  <li>Carry it to a matching fixture and <b>hold E</b> to fill it. Cereal and snacks go on shelves, fruit goes in produce bins, drinks go in fridges.</li>
+  <li>Customers come in, fill their baskets, then line up. Stand on the <b>blue ring</b> at the register to check them out and get paid.</li>
+  <li>Earn money and XP to level up. Use <b>🔨 BUILD</b> for more fixtures and bigger stores, and <b>👥 STAFF</b> to hire help.</li>
+  <li>Keep shelves full. Empty shelves make customers sad and hurt your reputation.</li></ol>
+  <div style="opacity:.8;margin-top:10px">Move: WASD / arrows or the left side of the screen · Turn camera: drag, or Q / R · Zoom: mouse wheel</div>
+  <div class="foot"><div class="sp"></div><button class="btn close" style="width:auto;height:auto">Let's go!</button></div></div></div>
+<div class="panel" id="daySum"><div class="sheet"><h2 id="dsDay">Day complete!</h2>
+  <div class="ds"><span>💰 Sales</span><b id="dsSales"></b><span>🧍 Customers</span><b id="dsCust"></b><span>📦 Spent on stock &amp; building</span><b id="dsCost"></b><span>👥 Staff wages</span><b id="dsWage"></b><span style="font-weight:700">Profit</span><b id="dsProfit" style="color:#7dffa8"></b></div>
+  <button class="btn" id="dsOk">Next day</button></div></div>
+<div class="panel" id="leave"><div class="sheet" style="width:min(400px,100%);text-align:center"><h2>Leave?</h2><p>Your store is saved. Go back to Nelvin Games?</p>
+  <div class="foot" style="justify-content:center"><button class="btn gray" id="leaveNo">Stay</button><button class="btn" id="leaveYes">Nelvin Games</button></div></div></div>
+<div id="touchUI"><div id="joyZone"></div><div id="lookZone"></div><div id="joyBase"><div id="joyKnob"></div></div></div>
+<div id="toast"></div>
+<div id="loading">Opening your store…</div>
+<div id="err"><div style="text-align:center;padding:20px">Your browser can't run 3D games.<br>Try Chrome on a computer or a newer phone.</div></div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
+<script src="../avatar.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
