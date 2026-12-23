@@ -15,12 +15,13 @@ button{font:inherit;color:inherit;cursor:pointer}
 .btn{border:0;border-radius:12px;padding:11px 22px;font-weight:700;font-size:19px;color:#2a1030;background:linear-gradient(#ffe86a,#ffc21a);box-shadow:0 4px 0 #a87a00}
 .btn:active{transform:translateY(3px);box-shadow:0 1px 0 #a87a00}.btn.gray{background:linear-gradient(#e2e2ea,#a9a9b8);box-shadow:0 4px 0 #6c6c78}
 #nBtn{position:fixed;left:12px;top:12px;z-index:30;width:50px;height:50px;border-radius:14px;border:3px solid #2a1030;background:linear-gradient(145deg,#ffd23f,#ff8a1f);font:700 28px "Fredoka",Arial;color:#2a1030;box-shadow:0 4px 0 #2a1030;transform:rotate(-6deg);padding:0}
-#top{position:fixed;left:74px;right:62px;top:12px;display:flex;gap:8px;flex-wrap:wrap;pointer-events:none;z-index:10}
+#top{position:fixed;left:74px;right:112px;top:12px;display:flex;gap:8px;flex-wrap:wrap;pointer-events:none;z-index:10}
 .pill{background:rgba(42,16,48,.8);border-radius:12px;padding:7px 12px;font-weight:700;font-size:17px;display:flex;align-items:center;gap:8px}
 #cash{color:#7dffa8;font-size:22px}.lv{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:linear-gradient(145deg,#ff8fc0,#ff3d8a);border:2px solid #fff}
 .bw{width:90px;height:8px;border-radius:6px;background:rgba(255,255,255,.2);overflow:hidden}.bw i{display:block;height:100%;background:linear-gradient(90deg,#ff8fc0,#ffd23f)}
 .nb{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#b8ffcf,#2fd27a 55%,#139a52);color:#0b3a20;font-weight:700;font-size:13px;font-style:italic;border:2px solid #0b3a20}
 #helpBtn{position:fixed;right:12px;top:12px;z-index:30;width:44px;height:44px;border-radius:12px;border:0;background:rgba(42,16,48,.8);font-size:20px}
+#nbBtn{position:fixed;right:62px;top:12px;z-index:30;width:44px;height:44px;border-radius:12px;border:0;background:rgba(42,16,48,.8);font-size:20px}
 #tickets{position:fixed;left:12px;top:72px;width:min(230px,42vw);display:flex;flex-direction:column;gap:8px;z-index:10;pointer-events:none;max-height:calc(100vh - 150px);overflow:hidden}
 .tk{background:#fffdf3;color:#2a1030;border-radius:6px 6px 12px 12px;padding:8px 10px;box-shadow:0 4px 0 rgba(0,0,0,.25);border-top:5px solid #ff5fa2;font-size:14px;font-weight:600}
 .tk.empty{border-top-color:#9aa0ab;opacity:.9}.th{display:flex;justify-content:space-between;font-size:15px}.ti div{line-height:1.25}
@@ -45,12 +46,13 @@ button{font:inherit;color:inherit;cursor:pointer}
 #help ol{text-align:left;line-height:1.55;font-size:16px;padding-left:22px}
 #loading,#err{position:fixed;inset:0;display:grid;place-items:center;background:#3a1446;z-index:99;font-size:22px;font-weight:700}#err{display:none}
 #leave{z-index:95}
-@media (max-width:640px){#top .pill{font-size:13px;padding:5px 8px}#cash{font-size:17px}.bw{width:55px}.tk{font-size:12px;padding:6px 8px}#tickets{top:112px}}
+@media (max-width:640px){#top .pill{font-size:13px;padding:5px 8px}#cash{font-size:17px}.bw{width:55px}.tk{font-size:12px;padding:6px 8px}#nbBtn{position:fixed;right:62px;top:12px;z-index:30;width:44px;height:44px;border-radius:12px;border:0;background:rgba(42,16,48,.8);font-size:20px}
+#tickets{top:112px}}
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
-<button id="nBtn" title="Leave">N</button><button id="helpBtn" title="How to play">❓</button>
+<button id="nBtn" title="Leave">N</button><button id="helpBtn" title="How to play">❓</button><button id="nbBtn" title="N Bucks shop">💎</button>
 <div id="top"><div class="pill"><span id="cash">$0</span></div>
   <div class="pill"><span class="lv" id="lvl">1</span><div class="bw"><i id="xpBar"></i></div></div>
   <div class="pill">🕒 <span id="clock">Day 1</span></div><div class="pill">🧍 <span id="lineN">0</span></div>
@@ -64,6 +66,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 <div class="panel" id="dayEnd"><div class="sheet"><h2 id="deTitle">Day done!</h2>
   <div class="stats"><div><b id="deCash"></b>Earned today</div><div><b id="deServed"></b>Orders served</div><div><b id="deMoney"></b>Your cash</div></div>
   <h3 style="margin:8px 0 0">🛠️ Upgrade your truck</h3><div id="upgGrid"></div><button class="btn" id="deGo">Start next school day</button></div></div>
+<div class="panel" id="nbShop"><div class="sheet" style="width:min(640px,100%)"><h2>💎 N Bucks Shop</h2><div>Your truck cash: <b id="nbCash"></b></div><div id="nbGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;margin:12px 0;text-align:left"></div><button class="btn" id="nbClose">Back to cooking</button></div></div>
 <div class="panel" id="help"><div class="sheet"><h2>How to run the truck</h2>
   <ol><li><b>On a computer:</b> click the screen and the mouse moves your view. Click what's under the dot to use it. Press <b>Esc</b> to get your cursor back.<br><b>On a phone:</b> drag to look around and tap things to use them.</li><li>Put anything down on a counter, then click it to pick it back up. Cooked food can go back on the grill or in the fryer to stay warm, but it will still burn!</li>
   <li>Click the customer at the <b>window</b> to take their order. It shows up as a ticket on the left. They wait <b>1 minute</b>, then leave!</li>

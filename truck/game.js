@@ -33,7 +33,7 @@ const UPG={grill:{n:'Bigger Grill',e:'🔥',d:'Cook one more patty or hot dog at
 
 // ---------------- profile & save ----------------
 let prof={name:'Player',nb:0,av:AV.DEFAULT_AV};let fb=null,userRef=null,loaded=false;
-const NEW=()=>({cash:20,xp:0,lvl:1,day:1,upg:{grill:0,fryer:0,tray:0,tips:0,sign:0},patience2:false,served:0,best:0});
+const NEW=()=>({cash:20,xp:0,lvl:1,day:1,upg:{grill:0,fryer:0,tray:0,tips:0,sign:0},patience2:false,cash2:false,served:0,best:0});
 let S=NEW();
 function loadSave(d){S=Object.assign(NEW(),d||{});S.upg=Object.assign(NEW().upg,S.upg||{});S.lvl=Math.max(1,S.lvl|0);}
 function saveNow(){const data=JSON.parse(JSON.stringify(S));if(DEMO||!userRef){try{localStorage.setItem('nft_save',JSON.stringify(data));}catch(e){}return;}
@@ -281,7 +281,7 @@ function busy(){toast('Your hands are full! Put it somewhere or throw it in the 
 function serve(){if(!tray.length){toast('The tray is empty.');sfx('no');return;}const tk=tray.map(keyOf).sort().join('|');
   const c=waiting.find(w=>w.order.map(keyOf).sort().join('|')===tk);
   if(!c){toast('That tray doesn\'t match any order. Check the tickets!');sfx('no');return;}
-  const base=c.order.reduce((a,i)=>a+FOODS[i.f].price+(i.tops?i.tops.length*0.25:0),0);const tip=base*(0.05+0.25*(c.patience/c.max))*(1+S.upg.tips*0.35);const total=base+tip;
+  const base=c.order.reduce((a,i)=>a+FOODS[i.f].price+(i.tops?i.tops.length*0.25:0),0);const tip=base*(0.05+0.25*(c.patience/c.max))*(1+S.upg.tips*0.35);const total=(base+tip)*(S.cash2?2:1);
   S.cash+=total;stats.cash+=total;stats.served++;S.served++;tray=[];refreshTray();const wi=waiting.indexOf(c);waiting.splice(wi,1);c.state='happy';c.t=1.2;bubble(c,c.patience>c.max*0.5?'😄':'🙂');
   floatCash('+'+money(total)+(tip>0.5?'  (tip '+money(tip)+')':''));sfx('cash');gainXp(c.order.length*4+Math.round(c.patience/c.max*6));renderTickets();saveNow();}
 function gainXp(x){S.xp+=x;while(S.xp>=levelXp(S.lvl)){S.xp-=levelXp(S.lvl);S.lvl++;big('LEVEL '+S.lvl+'!',LEVEL_UNLOCKS[S.lvl]?'New: '+LEVEL_UNLOCKS[S.lvl]:'Keep it up, chef!');sfx('level');refreshLocks();}}
@@ -306,17 +306,24 @@ function renderUpg(){const g=$('upgGrid');g.innerHTML='';$('deMoney').textConten
     b.innerHTML='<div class="ue"></div><div class="un"></div><div class="ud"></div><div class="uc"></div>';b.querySelector('.ue').textContent=u.e;b.querySelector('.un').textContent=u.n+' '+'★'.repeat(l)+'☆'.repeat(u.max-l);
     b.querySelector('.ud').textContent=u.d;b.querySelector('.uc').textContent=max?'MAXED':money(u.cost(l));if(max||S.cash<u.cost(l))b.classList.add('off');
     b.onclick=()=>{if(max)return;if(S.cash<u.cost(l)){toast('Not enough cash.');sfx('no');return;}S.cash-=u.cost(l);S.upg[k]++;sfx('cash');saveNow();renderUpg();};g.append(b);}
-  const nb=document.createElement('button');nb.className='up nbup'+(S.patience2?' off':'');nb.innerHTML='<div class="ue">⏳</div><div class="un">Patient Customers</div><div class="ud">Customers wait 2 minutes after ordering instead of 1.</div><div class="uc"></div>';
-  nb.querySelector('.uc').innerHTML=S.patience2?'✔ OWNED':'<span class="nb">N</span> 10 N Bucks';
-  nb.onclick=async()=>{if(S.patience2)return;if(!confirm('Spend 10 N Bucks so customers wait 2 minutes?'))return;const ok=await spendNB(10);if(!ok){toast('You need 10 N Bucks. Play any Nelvin game to earn 1 per minute.');sfx('no');return;}
-    S.patience2=true;saveNow();sfx('level');toast('⏳ Customers now wait 2 minutes!');renderUpg();};g.append(nb);}
+  nbItems(g);}
+function nbItems(g){const item=(e,n,d,owned,cost,fn)=>{const b=document.createElement('button');b.className='up nbup'+(owned?' off':'');
+    b.innerHTML='<div class="ue"></div><div class="un"></div><div class="ud"></div><div class="uc"></div>';b.querySelector('.ue').textContent=e;b.querySelector('.un').textContent=n;b.querySelector('.ud').textContent=d;
+    b.querySelector('.uc').innerHTML=owned?'✔ OWNED':'<span class="nb">N</span> '+cost+' N Bucks';b.onclick=()=>{if(owned)return;fn(b);};g.append(b);};
+  const buy=async(cost,what,apply)=>{if(!confirm('Spend '+cost+' N Bucks on '+what+'?'))return;const ok=await spendNB(cost);if(!ok){toast('You need '+cost+' N Bucks. Play any Nelvin game to earn 1 per minute.');sfx('no');return;}
+    apply();saveNow();sfx('level');renderUpg();renderNbShop();hud();};
+  item('⏳','Patient Customers','Customers wait 2 minutes after ordering instead of 1.',S.patience2,10,()=>buy(10,'Patient Customers',()=>{S.patience2=true;toast('⏳ Customers now wait 2 minutes!');}));
+  item('💵','x2 Money Pass','Every order pays double, forever (tips too!).',S.cash2,15,()=>buy(15,'the x2 Money Pass',()=>{S.cash2=true;toast('💵 x2 Money Pass unlocked! Every order pays double.');}));
+  item('💰','+$100 Cash','Get $100 of truck cash right now. Buy as many as you want.',false,10,()=>buy(10,'$100 of cash',()=>{S.cash+=100;floatCash('+$100.00');toast('💰 +$100 cash!');}));}
+function renderNbShop(){const g=$('nbGrid');if(!g)return;g.innerHTML='';nbItems(g);$('nbCash').textContent=money(S.cash);}
+$('nbBtn').onclick=()=>{try{if(document.pointerLockElement)document.exitPointerLock();}catch(e){}renderNbShop();$('nbShop').classList.add('show');};$('nbClose').onclick=()=>$('nbShop').classList.remove('show');
 $('deGo').onclick=()=>{startDay();if(!isTouch)lock();};$('sdGo').onclick=()=>{initAudio();startDay();if(!isTouch)lock();};
 
 // ---------------- HUD ----------------
 function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('show'),2300);}
 function big(t,s){$('bigT').textContent=t;$('bigS').textContent=s||'';const b=$('big');b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop');clearTimeout(big.h);big.h=setTimeout(()=>b.classList.remove('pop'),3200);}
 function floatCash(t){const e=document.createElement('div');e.className='fc';e.textContent=t;document.body.append(e);setTimeout(()=>e.remove(),1600);}
-function hud(){$('cash').textContent=money(S.cash);$('lvl').textContent=S.lvl;$('xpBar').style.width=Math.round(S.xp/levelXp(S.lvl)*100)+'%';
+function hud(){$('cash').textContent=money(S.cash)+(S.cash2?' ×2':'');$('lvl').textContent=S.lvl;$('xpBar').style.width=Math.round(S.xp/levelXp(S.lvl)*100)+'%';
   const tm=dayOn?dayT/DAY_LEN:0;const mins=11*60+Math.floor(tm*240);const hh=Math.floor(mins/60),mm=mins%60;$('clock').textContent='Day '+S.day+' · '+((hh-1)%12+1)+':'+String(mm).padStart(2,'0')+(hh<12?' AM':' PM');
   $('lineN').textContent=line.length;}
 
