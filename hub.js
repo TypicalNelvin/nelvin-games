@@ -5,6 +5,8 @@ const AV=window.NG_AVATAR;
 // ---------- games list: add new games here ----------
 const GAMES=[
   {id:'football',cat:'sports',name:'Nelvin Gridiron',sub:'First-person football',url:'football/',cover:'football/cover.jpg',desc:'First-person football! Pick any state as your team, then play Quarterback and throw passes, or Wide Receiver and run routes, catch and score. Level up your Player Card to raise your overall.'},
+  {id:'bikes',name:'Nelvin Racers: Bike Edition',sub:'First-person bike racing',url:'bikes/',cover:'bikes/cover.jpg',desc:'Race 9 AI riders over 5 long laps on 3 tracks: Nelvin Speedway, Downtown Circuit and Canyon Rush. Win cash to buy 10 faster bikes, or host a LAN party with up to 10 friends. Works on phones too.'},
+  {id:'cars',name:'Nelvin Racers: Car Edition',sub:'First-person car racing',url:'cars/',cover:'cars/cover.jpg',desc:'Race 9 AI drivers over 5 long laps on 3 tracks: Nelvin Speedway, Downtown Circuit and Canyon Rush. Win cash to buy 10 faster cars, or host a LAN party with up to 10 friends. Works on phones too.'},
   {id:'up',name:'Nelvin\'s Up',sub:'Climb to the sun',url:'up/',cover:'up/cover.jpg',desc:'Start at Nelvin High and climb floating desks, flying cars, clouds and space rocks all the way up to the sun. Flags save your progress, and the 10 fastest climbers get a spot on the leaderboard. Works on phones too.'},
   {id:'truck',name:'Nelly\'s Food Truck',sub:'Cook for hungry students',url:'truck/',cover:'truck/cover.jpg',desc:'Run Nelly\'s Food Truck outside Nelvin High! Take orders at the window, grill burgers and hot dogs, fry fries, and serve them before customers give up. Level up to unlock new food and upgrade your truck after every school day.'},
   {id:'shop',name:'Nelvin Shop Tycoon',sub:'Run your own Nelvin Mart',url:'shop/',cover:'shop/cover.jpg',desc:'Run your own Nelvin Mart! Order stock, fill the shelves with Nelvin Loops, Choco Nelvs and N-Cola, and check out customers at the register. Level up, hire staff and expand into a giant superstore.'},
@@ -65,27 +67,34 @@ async function saveProfile(patch){if(DEMO){Object.assign(profile,patch);renderHo
 
 // ---------- sign in / sign up ----------
 let authMode='in';
-function setAuthView(v){$('aChoose').hidden=v!=='choose';$('aForm').hidden=v==='choose';$('fErr').textContent='';
+function setAuthView(v){$('aChoose').hidden=v!=='choose';$('aForm').hidden=v==='choose'||v==='reset';$('aReset').hidden=v!=='reset';$('fErr').textContent='';if(v==='reset'){$('rErr').textContent='';const t=$('fUser').value.trim();$('rEmail').value=t.includes('@')?t:'';setTimeout(()=>$('rEmail').focus(),50);return;}
   if(v!=='choose'){authMode=v;const up=v==='up';$('aTitle').textContent=up?'Sign Up':'Sign In';$('aSub').textContent=up?'Make your Nelvin Games account':'Welcome back!';
-    $('fPass2').hidden=!up;$('fGo').textContent=up?'Create account':'Sign In';$('fSwap').textContent=up?'Already have an account? Sign in':'Don\'t have an account? Sign up';
+    $('fPass2').hidden=!up;$('fForgot').hidden=up;$('fGo').textContent=up?'Create account':'Sign In';$('fSwap').textContent=up?'Already have an account? Sign in':'Don\'t have an account? Sign up';
     $('fPass').autocomplete=up?'new-password':'current-password';setTimeout(()=>$('fUser').focus(),50);}}
-const ERR={'auth/email-already-in-use':'That username is already taken.','auth/invalid-credential':'Wrong username or password.',
-  'auth/invalid-login-credentials':'Wrong username or password.','auth/wrong-password':'Wrong username or password.','auth/user-not-found':'No account with that username.',
+const ERR={'auth/email-already-in-use':'That username or email is already taken.','auth/invalid-credential':'Wrong username/email or password.',
+  'auth/invalid-login-credentials':'Wrong username/email or password.','auth/wrong-password':'Wrong username/email or password.','auth/user-not-found':'No account with that username.',
   'auth/weak-password':'Password needs at least 6 characters.','auth/too-many-requests':'Too many tries. Wait a minute and try again.',
   'auth/network-request-failed':'No internet connection.','auth/popup-closed-by-user':'Google sign-in was closed before finishing.','auth/cancelled-popup-request':'',
   'auth/unauthorized-domain':'This website isn\'t allowed to sign in yet (Firebase → Authorized domains).','auth/requires-recent-login':'Sign out and back in, then try again.'};
 function msgOf(e){const c=e&&e.code;return c in ERR?ERR[c]:'Something went wrong ('+(c||'unknown')+').';}
 function authErr(e){$('fErr').textContent=msgOf(e);if($('aForm').hidden&&msgOf(e))toast(msgOf(e));}
 $('goIn').onclick=()=>setAuthView('in');$('goUp').onclick=()=>setAuthView('up');$('fBack').onclick=()=>setAuthView('choose');
+$('fForgot').onclick=()=>setAuthView('reset');$('rBack').onclick=()=>setAuthView('in');
+$('aReset').addEventListener('submit',async ev=>{ev.preventDefault();if(!auth&&!DEMO)return;const e=$('rEmail').value.trim();$('rErr').style.color='';
+  if(!e.includes('@'))return void($('rErr').textContent='Accounts made with just a username have no email, so we can\'t send a reset link. Only email sign-ups can reset by email.');
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e))return void($('rErr').textContent='That email doesn\'t look right.');
+  $('rGo').disabled=true;try{if(!DEMO)await Au.sendPasswordResetEmail(auth,e);$('rErr').style.color='#39d98a';$('rErr').textContent='If an account uses that email, a reset link is on its way. Check your inbox (and spam).';}
+  catch(er){$('rErr').textContent=er.code==='auth/invalid-email'?'That email doesn\'t look right.':msgOf(er);}$('rGo').disabled=false;});
 $('fSwap').onclick=()=>setAuthView(authMode==='up'?'in':'up');
 let busy=false;
 $('aForm').addEventListener('submit',async ev=>{ev.preventDefault();if(busy||!auth)return;
   const u=$('fUser').value.trim(),p=$('fPass').value;
-  if(!/^[A-Za-z0-9_]{3,16}$/.test(u))return void($('fErr').textContent='Username: 3–16 letters, numbers or _');
+  const isEmail=u.includes('@');if(isEmail&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(u))return void($('fErr').textContent='That email doesn\'t look right.');
+  if(!isEmail&&!/^[A-Za-z0-9_]{3,16}$/.test(u))return void($('fErr').textContent='Username: 3–16 letters, numbers or _ (or use your email)');
   if(p.length<6)return void($('fErr').textContent='Password needs at least 6 characters.');
   if(authMode==='up'&&p!==$('fPass2').value)return void($('fErr').textContent='The two passwords don\'t match.');
-  busy=true;$('fGo').disabled=true;$('fErr').textContent='';const email=u.toLowerCase()+USER_DOMAIN;
-  try{if(authMode==='up'){pendingName=u;const cr=await Au.createUserWithEmailAndPassword(auth,email,p);try{await Au.updateProfile(cr.user,{displayName:u});}catch(e){}}
+  busy=true;$('fGo').disabled=true;$('fErr').textContent='';const email=isEmail?u.toLowerCase():u.toLowerCase()+USER_DOMAIN;
+  try{if(authMode==='up'){pendingName=isEmail?(u.split('@')[0].replace(/[^A-Za-z0-9_]/g,'').slice(0,16)||'Player'):u;const cr=await Au.createUserWithEmailAndPassword(auth,email,p);try{await Au.updateProfile(cr.user,{displayName:pendingName});}catch(e){}}
     else await Au.signInWithEmailAndPassword(auth,email,p);$('fPass').value='';$('fPass2').value='';}
   catch(e){$('fErr').textContent=msgOf(e);}
   busy=false;$('fGo').disabled=false;});
@@ -290,16 +299,18 @@ $('sgSend').onclick=async()=>{const t=$('sgText').value.trim();if(t.length<10){$
   $('sgSend').disabled=false;};
 // ---------- settings ----------
 function openSettings(){$('setModal').hidden=false;renderThemes();const u=user;const un=u?usernameOf(u):'demo';
-  $('sAcct').textContent=un?'Username: '+un:'Signed in with Google'+(u&&u.email?' ('+u.email+')':'');
-  $('sName').value=(profile&&profile.name)||'';$('sNameErr').textContent='';$('sPwErr').textContent='';$('sPw0').value='';$('sPw1').value='';
-  $('sPwBox').hidden=!un;}
+  const pw=DEMO||!!(u&&u.providerData&&u.providerData.some(p=>p.providerId==='password'));
+  $('sAcct').textContent=un?'Username: '+un:pw?'Email: '+(u&&u.email||''):'Signed in with Google'+(u&&u.email?' ('+u.email+')':'');
+  $('sName').value=(profile&&profile.name)||'';$('sNameErr').textContent='';$('sPwErr').textContent='';$('sPw0').value='';$('sPw1').value='';$('sPw2').value='';
+  $('sPwBox').hidden=!pw;}
 $('hGear').onclick=openSettings;$('setClose').onclick=()=>{$('setModal').hidden=true;};
 $('sNameGo').onclick=async()=>{const n=$('sName').value.trim();if(n.length<1||n.length>20)return void($('sNameErr').textContent='1–20 characters.');
   if(await saveProfile({name:n})){$('sNameErr').textContent='';toast('Name saved!');}};
-$('sPwGo').onclick=async()=>{const a=$('sPw0').value,b=$('sPw1').value;if(b.length<6)return void($('sPwErr').textContent='New password needs at least 6 characters.');
+$('sPwGo').onclick=async()=>{const a=$('sPw0').value,b=$('sPw1').value;if(!a)return void($('sPwErr').textContent='Type your current password first.');if(b.length<6)return void($('sPwErr').textContent='New password needs at least 6 characters.');
+  if(b!==$('sPw2').value)return void($('sPwErr').textContent='The two new passwords don\'t match.');if(a===b)return void($('sPwErr').textContent='That\'s the same as your current password.');
   if(DEMO)return toast('Demo mode');
   try{const cred=Au.EmailAuthProvider.credential(user.email,a);await Au.reauthenticateWithCredential(user,cred);await Au.updatePassword(user,b);
-    $('sPw0').value='';$('sPw1').value='';$('sPwErr').textContent='';toast('Password changed!');}
+    $('sPw0').value='';$('sPw1').value='';$('sPw2').value='';$('sPwErr').textContent='';toast('Password changed!');}
   catch(e){$('sPwErr').textContent=(e.code==='auth/invalid-credential'||e.code==='auth/wrong-password')?'Current password is wrong.':msgOf(e);}};
 $('sOut').onclick=async()=>{$('setModal').hidden=true;if(DEMO){show('auth');setAuthView('choose');return;}try{await Au.signOut(auth);}catch(e){}};
 for(const m of ['gmModal','crModal','cfModal','sgModal'])$(m).addEventListener('click',e=>{if(e.target.id===m)$(m).hidden=true;});

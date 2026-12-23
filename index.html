@@ -62,13 +62,22 @@ input:focus{border-color:var(--accent)}
       <form id="aForm" hidden autocomplete="on" style="display:grid;gap:10px">
         <h1 id="aTitle">Sign In</h1>
         <div class="sub" id="aSub">Welcome back!</div>
-        <input id="fUser" name="username" autocomplete="username" placeholder="Username" maxlength="16" autocapitalize="off" spellcheck="false">
+        <input id="fUser" name="username" autocomplete="username" placeholder="Username or email" maxlength="80" autocapitalize="off" spellcheck="false">
         <input id="fPass" name="password" type="password" autocomplete="current-password" placeholder="Password" maxlength="64">
         <input id="fPass2" type="password" autocomplete="new-password" placeholder="Type the password again" maxlength="64" hidden>
         <div class="err" id="fErr"></div>
         <button class="btn big" id="fGo" type="submit">Sign In</button>
+        <button type="button" class="link" id="fForgot">Forgot password?</button>
         <button type="button" class="link" id="fSwap">Don't have an account? Sign up</button>
         <button type="button" class="link" id="fBack">← Back</button>
+      </form>
+      <form id="aReset" hidden novalidate style="display:grid;gap:10px">
+        <h1>Forgot password</h1>
+        <div class="sub">Type the email you signed up with. We'll email you a link to make a new password.</div>
+        <input id="rEmail" type="email" autocomplete="email" placeholder="Your email" maxlength="80" autocapitalize="off" spellcheck="false">
+        <div class="err" id="rErr"></div>
+        <button class="btn big" id="rGo" type="submit">Send reset link</button>
+        <button type="button" class="link" id="rBack">← Back to sign in</button>
       </form>
     </div>
     <div style="color:var(--muted);font-size:14px;text-align:center;max-width:420px">One account for every Nelvin game. Your progress, avatar and N Bucks follow you to any device.</div>
@@ -247,6 +256,7 @@ input[type=color]{width:40px;height:32px;padding:0;border-radius:8px}input[type=
     <div class="set" id="sPwBox"><h3>Change password</h3>
       <input id="sPw0" type="password" placeholder="Current password" autocomplete="current-password">
       <input id="sPw1" type="password" placeholder="New password (6+ characters)" autocomplete="new-password">
+      <input id="sPw2" type="password" placeholder="Type the new password again" autocomplete="new-password">
       <button class="btn ghost" id="sPwGo">Change password</button><div class="err" id="sPwErr"></div></div>
     <button class="btn danger" id="sOut" style="width:100%">Sign out</button>
   </div>
