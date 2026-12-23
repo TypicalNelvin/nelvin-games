@@ -1,1 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Nelly's Boxing League</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;font-family:"Fredoka",system-ui,Arial,sans-serif;color:#fff;background:#0d0b14;touch-action:none;overscroll-behavior:none}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+button{font:inherit;color:inherit;cursor:pointer;border:0}
+.ink{text-shadow:0 3px 0 #1b1530,2px 2px 0 #1b1530,-2px 2px 0 #1b1530}
+.btn{border-radius:14px;padding:11px 22px;font-weight:700;font-size:19px;color:#1b1530;background:linear-gradient(#ffe86a,#ffc21a);box-shadow:0 4px 0 #a87a00}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #a87a00}.btn.blue{background:linear-gradient(#8fd0ff,#3f8bff);color:#fff;box-shadow:0 4px 0 #1d4fb0}.btn.red{background:linear-gradient(#ff7a7a,#d93636);color:#fff;box-shadow:0 4px 0 #8a1f1f}.btn.gray{background:linear-gradient(#e2e2ea,#a9a9b8);box-shadow:0 4px 0 #6c6c78}
+#nBtn{position:fixed;left:calc(10px + env(safe-area-inset-left));top:calc(10px + env(safe-area-inset-top));z-index:80;width:48px;height:48px;border-radius:14px;border:3px solid #1b1530;background:linear-gradient(145deg,#ffd23f,#ff8a1f);font:700 27px "Fredoka",Arial;color:#1b1530;box-shadow:0 4px 0 #1b1530;transform:rotate(-6deg);padding:0}
+/* fight hud */
+#hud{display:none}#hud.show{display:block}
+#bars{position:fixed;left:calc(70px + env(safe-area-inset-left));right:calc(70px + env(safe-area-inset-right));top:calc(10px + env(safe-area-inset-top));display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:start;z-index:10;pointer-events:none}
+.side .nm{font-weight:700;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.side.op{text-align:right}
+.bar{height:16px;border-radius:8px;background:rgba(27,21,48,.8);border:2px solid #fff;overflow:hidden}.bar b{display:block;height:100%;transition:width .15s}
+#meHp{background:linear-gradient(90deg,#2fd27a,#7dffa8)}#opHp{background:linear-gradient(90deg,#ff7a7a,#d93636);margin-left:auto}
+.st{height:7px;margin-top:3px;border-width:1px}#meSt{background:#ffd23f}
+#mid{text-align:center;background:rgba(27,21,48,.85);border-radius:12px;padding:4px 12px}#rnd{font-weight:700;font-size:14px;color:#ffd23f}#clock{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}#ko{font-size:13px;white-space:nowrap}#ko .me{color:#7dffa8}#ko .op{color:#ff7a7a}
+#pauseBtn{position:fixed;right:calc(10px + env(safe-area-inset-right));top:calc(10px + env(safe-area-inset-top));width:46px;height:46px;border-radius:12px;background:rgba(27,21,48,.85);font-size:20px;z-index:60}
+#hitFx{position:fixed;inset:0;pointer-events:none;z-index:9;opacity:0;background:radial-gradient(ellipse at center,rgba(217,54,54,0) 40%,rgba(217,54,54,.75) 100%)}
+#keys{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);font-size:13px;opacity:.75;z-index:10;pointer-events:none;white-space:nowrap;background:rgba(27,21,48,.6);padding:4px 10px;border-radius:10px}
+#big{position:fixed;left:50%;top:32%;transform:translate(-50%,-50%) scale(.6);opacity:0;transition:all .18s;text-align:center;z-index:30;pointer-events:none;width:92vw}
+#big.pop{opacity:1;transform:translate(-50%,-50%) scale(1)}#bigT{font-size:clamp(34px,8vw,74px);font-weight:700;color:#ffd23f}#bigS{font-size:19px;font-weight:600}
+.pop{position:fixed;z-index:31;font-weight:700;font-size:28px;pointer-events:none;text-shadow:0 3px 0 #1b1530,2px 2px 0 #1b1530,-2px 2px 0 #1b1530;animation:pp .9s ease-out forwards;transform:translateX(-50%)}
+@keyframes pp{0%{opacity:0;margin-top:10px;font-size:20px}15%{opacity:1;font-size:32px}100%{opacity:0;margin-top:-60px}}
+#toast{position:fixed;left:50%;top:calc(80px + env(safe-area-inset-top));transform:translateX(-50%) translateY(-220px);background:#1b1530;border:2px solid #ffd23f;border-radius:14px;padding:8px 16px;font-weight:600;z-index:90;transition:transform .2s;text-align:center;max-width:90vw}#toast.show{transform:translateX(-50%) translateY(0)}
+/* touch */
+#touch{display:none;position:fixed;inset:0;z-index:15;pointer-events:none}#touch.show{display:block}
+.tb{position:fixed;pointer-events:auto;border-radius:20px;border:3px solid rgba(255,255,255,.75);background:rgba(27,21,48,.5);font-weight:700;font-size:16px;display:grid;place-items:center;touch-action:none;line-height:1.1;text-align:center}
+.tb.on{background:rgba(255,210,63,.85);color:#1b1530;transform:scale(.94)}
+#pads{position:fixed;right:calc(12px + env(safe-area-inset-right));bottom:calc(12px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(2,min(19vw,96px));gap:8px;pointer-events:none}
+#pads .tb{position:static;height:min(19vh,84px)}
+#bJab,#bHook{background:rgba(63,139,255,.5)}#bCross,#bUpper{background:rgba(217,54,54,.5)}
+#bBlock{left:calc(12px + env(safe-area-inset-left));bottom:calc(12px + env(safe-area-inset-bottom));width:min(26vw,130px);height:min(24vh,100px);background:rgba(47,210,122,.45)}
+#bDL{left:calc(12px + env(safe-area-inset-left));bottom:calc(24px + min(24vh,100px) + env(safe-area-inset-bottom));width:min(12vw,62px);height:min(18vh,70px);font-size:22px}
+#bDR{left:calc(20px + min(12vw,62px) + env(safe-area-inset-left));bottom:calc(24px + min(24vh,100px) + env(safe-area-inset-bottom));width:min(12vw,62px);height:min(18vh,70px);font-size:22px}
+/* screens */
+.scr{position:fixed;inset:0;z-index:40;display:none;place-items:center;padding:10px}.scr.show{display:grid}
+.sheet{width:min(640px,100%);max-height:94vh;overflow-y:auto;touch-action:pan-y;background:rgba(27,21,48,.94);border:3px solid #ffd23f;border-radius:20px;padding:16px;text-align:center}
+.modal{position:fixed;inset:0;z-index:95;display:none;place-items:center;background:rgba(0,0,0,.45);padding:12px}.modal.show{display:grid}
+#menu{place-items:stretch;padding:0;background:linear-gradient(90deg,rgba(13,11,20,.95) 0,rgba(13,11,20,.8) 50%,rgba(13,11,20,0) 85%)}
+#menuIn{height:100%;overflow-y:auto;touch-action:pan-y;padding:calc(12px + env(safe-area-inset-top)) 14px 20px calc(70px + env(safe-area-inset-left));max-width:620px}
+#menu h1{margin:0;font-size:clamp(28px,5.5vw,46px);line-height:.95}#menu h1 span{color:#ffd23f;display:block}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.money{background:rgba(255,255,255,.1);border-radius:12px;padding:6px 12px;font-weight:700;font-size:17px}.money b{color:#7dffa8}
+.nb{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#2fd27a;color:#1b1530;font-size:13px;font-weight:700;border:2px solid #1b1530;vertical-align:middle}
+.card{background:rgba(255,255,255,.08);border-radius:16px;padding:12px;margin-top:10px}
+.card h3{margin:0 0 4px;font-size:14px;opacity:.75;font-weight:600}
+#nextN{font-size:22px;font-weight:700;color:#ffd23f}#nextS,#record{font-size:14px;opacity:.9}
+#ladder{display:grid;grid-template-columns:repeat(15,1fr);gap:3px;margin-top:8px}.lt{aspect-ratio:1;border-radius:7px;background:rgba(255,255,255,.1);display:grid;place-items:center;font-size:12px;font-weight:700}
+.lt.done{background:#2fd27a;color:#1b1530}.lt.now{background:#ffd23f;color:#1b1530;outline:2px solid #fff}.lt.belt{font-size:13px}
+.stats{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;align-items:center;font-weight:600;font-size:15px;text-align:left}
+.stats span b,.gl b{color:#ffd23f;margin-right:6px}.stats i,.gl i{display:inline-block;width:110px;height:8px;border-radius:4px;background:rgba(255,255,255,.15);vertical-align:middle;overflow:hidden}.stats i b,.gl i b{display:block;height:100%;background:#ffd23f;margin:0}
+#belts{font-size:14px;opacity:.9}
+.big3{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;position:sticky;bottom:0;padding:10px 0;background:linear-gradient(rgba(13,11,20,0),rgba(13,11,20,.95) 30%);z-index:2}.big3 .btn{flex:1 1 140px;font-size:21px;padding:14px}
+.help{font-size:12px;opacity:.75;margin-top:10px;line-height:1.5}
+/* shop */
+#gGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px;margin:10px 0;text-align:left}
+.gc{background:rgba(255,255,255,.08);border-radius:14px;padding:10px;border:3px solid transparent;display:flex;flex-direction:column;gap:3px}.gc.sel{border-color:#ffd23f;background:rgba(255,210,63,.15)}
+.gi{height:44px;border-radius:10px;display:grid;place-items:center;font-size:28px;border:2px solid rgba(0,0,0,.35)}.gc small{opacity:.85;font-size:12px}.gc span{font-weight:700;color:#7dffa8}
+/* gym */
+#gymMenu .sheet{width:min(720px,100%)}
+#stations{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;margin:10px 0}
+.stn{background:rgba(255,255,255,.08);border-radius:16px;padding:12px;border:3px solid transparent;display:flex;flex-direction:column;gap:4px;align-items:center}.stn:hover{border-color:#ffd23f}
+.stn .e{font-size:40px}.stn b{font-size:18px}.stn small{opacity:.85;font-size:13px}.gl{font-size:14px;font-weight:600}
+/* train */
+#train{place-items:end center;padding-bottom:calc(14px + env(safe-area-inset-bottom));pointer-events:none}
+#tPanel{pointer-events:auto;width:min(560px,96vw);background:rgba(27,21,48,.9);border:3px solid #ffd23f;border-radius:18px;padding:10px 14px;text-align:center}
+#tTop{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:700}#tName{color:#ffd23f;font-size:17px}#tTime{font-size:22px}
+#tHow{font-size:13px;opacity:.9;margin:4px 0}
+#tMeter{position:relative;height:26px;border-radius:13px;background:rgba(255,255,255,.12);margin:6px 0;overflow:hidden;border:2px solid #fff}#tZone{position:absolute;top:0;bottom:0;background:rgba(47,210,122,.65)}
+#tMark{position:absolute;top:-2px;bottom:-2px;width:8px;margin-left:-4px;background:#ffd23f;border-radius:4px;box-shadow:0 0 8px #ffd23f}
+#tRow{display:flex;gap:10px;align-items:center}#tTap{flex:1;font-size:26px;padding:16px}#tInfo{text-align:left;font-size:13px;min-width:110px}
+#tXpB{height:8px;border-radius:4px;background:rgba(255,255,255,.15);overflow:hidden;margin-top:3px}#tXp{height:100%;background:#7dffa8}
+#result .sheet{max-width:520px}#rBelt{display:inline-block;color:#1b1530;font-weight:700;border-radius:12px;padding:8px 16px;margin:8px 0;font-size:19px;border:3px solid #1b1530}
+#loading,#err{position:fixed;inset:0;display:grid;place-items:center;background:#0d0b14;z-index:99;font-size:22px;font-weight:700;text-align:center;padding:20px}#err{display:none}
+@media (max-height:430px){#menu h1{font-size:30px}.card{padding:8px;margin-top:6px}.big3 .btn{padding:10px;font-size:18px}#keys{display:none}}
+@media (max-width:600px){#bars{left:64px;right:64px;gap:5px}.side .nm{font-size:13px}#clock{font-size:18px}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<button id="nBtn" title="Leave">N</button>
+<div id="hitFx"></div>
+<div id="hud">
+  <div id="bars"><div class="side"><div class="nm" id="meName">You</div><div class="bar"><b id="meHp"></b></div><div class="bar st"><b id="meSt"></b></div></div>
+    <div id="mid"><div id="rnd">ROUND 1</div><div id="clock">1:30</div><div id="ko"></div></div>
+    <div class="side op"><div class="nm" id="opName">Opponent</div><div class="bar"><b id="opHp"></b></div></div></div>
+  <button id="pauseBtn">⏸</button>
+  <div id="keys">Click/J jab · Right-click/K cross · L hook · I uppercut · hold Space block · A / D dodge</div>
+</div>
+<div id="touch"><button class="tb" id="bDL">⟨</button><button class="tb" id="bDR">⟩</button><button class="tb" id="bBlock">🛡️<br>BLOCK</button>
+  <div id="pads"><button class="tb" id="bHook">HOOK</button><button class="tb" id="bUpper">UPPER-<br>CUT</button><button class="tb" id="bJab">JAB</button><button class="tb" id="bCross">CROSS</button></div></div>
+<div id="big"><div id="bigT" class="ink"></div><div id="bigS" class="ink"></div></div>
 
+<div class="scr" id="menu"><div id="menuIn">
+  <h1 class="ink">NELLY'S<span>BOXING LEAGUE</span></h1>
+  <div class="row"><div class="money">💵 <b id="cash">$0</b></div><div class="money"><span class="nb">N</span> <span id="nbN">0</span></div><div class="money">🥊 <span id="gloveNow"></span></div></div>
+  <div class="card"><h3>NEXT FIGHT</h3><div id="nextN"></div><div id="nextS"></div><div id="ladder"></div><div id="record" style="margin-top:6px"></div></div>
+  <div class="card"><h3>YOUR STATS (train in the gym)</h3><div class="stats">
+    <span>💪 Power</span><span id="m_pow"></span><span>🎯 Punch Skill</span><span id="m_skl"></span><span>⚡ Speed</span><span id="m_spd"></span></div></div>
+  <div class="card"><h3>BELTS</h3><div id="belts"></div></div>
+  <div class="big3"><button class="btn red" id="fightBtn">🥊 FIGHT</button><button class="btn blue" id="gymBtn">🏋️ TRAIN</button><button class="btn" id="shopBtn">🧤 GLOVES</button></div>
+  <div class="help">Every fight is up to 3 knockouts: knock them out 2 times to win. Title fights are 5, 10 and 15.<br>Dodge their big punches, then counter for extra damage. Don't throw the same punch over and over, they'll start blocking it!</div>
+</div></div>
+
+<div class="scr" id="shop"><div class="sheet"><h2 style="margin:0">🧤 Gloves</h2><div style="opacity:.85">Better gloves hit harder and land more knockout punches · You have <b id="sCash"></b></div>
+  <div id="gGrid"></div><button class="btn blue" id="shopBack">Back</button></div></div>
+
+<div class="scr" id="gymMenu"><div class="sheet"><h2 style="margin:0">🏋️ Nelly's Gym</h2><div style="opacity:.85">Pick a station. Each workout is 30 seconds of tapping.</div>
+  <div id="stations">
+    <button class="stn" id="st_bag"><span class="e">🥊</span><b>Punching Bag</b><small>Better punches: more critical hits, harder to block</small><span class="gl">🎯 Punch Skill <span id="g_skl"></span></span></button>
+    <button class="stn" id="st_weights"><span class="e">🏋️</span><b>Lift Weights</b><small>More damage on every punch</small><span class="gl">💪 Power <span id="g_pow"></span></span></button>
+    <button class="stn" id="st_tread"><span class="e">🏃</span><b>Treadmill</b><small>Faster punches, dodges and stamina</small><span class="gl">⚡ Speed <span id="g_spd"></span></span></button>
+  </div><button class="btn gray" id="gymBack">Back to menu</button></div></div>
+
+<div class="scr" id="train"><div id="tPanel"><div id="tTop"><span id="tName"></span><span id="tTime">30s</span></div><div id="tHow"></div>
+  <div id="tMeter"><div id="tZone"></div><div id="tMark"></div></div>
+  <div id="tRow"><button class="btn" id="tTap">👆 TAP!</button><div id="tInfo"><div id="tLvl"></div><div id="tXpB"><div id="tXp"></div></div><div id="tScore"></div><button class="btn gray" id="tStop" style="font-size:13px;padding:5px 10px;margin-top:5px">Stop</button></div></div></div></div>
+
+<div class="scr" id="result"><div class="sheet"><h1 id="rT" class="ink" style="margin:0;font-size:clamp(28px,7vw,44px)"></h1><div id="rS" style="margin-top:6px"></div><div id="rBelt" hidden></div>
+  <div id="rC" style="color:#7dffa8;font-weight:700;font-size:19px;margin:8px 0"></div><div id="rTip" style="font-size:14px;opacity:.85;margin-bottom:10px"></div>
+  <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="btn red" id="rAgain">Next fight</button><button class="btn blue" id="rMenu">Menu</button></div></div></div>
+<div class="scr" id="pause"><div class="sheet" style="width:min(380px,100%)"><h2 style="margin-top:0">Paused</h2><div style="display:flex;flex-direction:column;gap:10px"><button class="btn" id="pResume">Keep fighting</button><button class="btn gray" id="pQuit">Give up (counts as a loss)</button></div></div></div>
+<div class="modal" id="leave"><div class="sheet" style="width:min(400px,100%)"><h2 style="margin-top:0">Leave?</h2><p>Go back to Nelvin Games? Your career is saved (a fight in progress won't count).</p><div style="display:flex;gap:10px;justify-content:center"><button class="btn gray" id="leaveNo">Stay</button><button class="btn" id="leaveYes">Nelvin Games</button></div></div></div>
+<div id="toast"></div>
+<div id="loading">Setting up the ring…</div>
+<div id="err">Your browser can't run 3D games.<br>Try Chrome on a computer or a newer phone.</div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
+<script src="../avatar.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
