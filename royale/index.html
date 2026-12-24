@@ -144,7 +144,16 @@ button{font:inherit;color:inherit;cursor:pointer}[hidden]{display:none!important
 #big{position:fixed;left:50%;top:26%;transform:translate(-50%,-50%) scale(.6);font-size:clamp(22px,4.5vw,44px);font-weight:700;opacity:0;text-align:center;text-shadow:0 3px 0 #1b0b30,2px 2px 0 #1b0b30,-2px 2px 0 #1b0b30;transition:all .2s;white-space:nowrap}
 #big.pop{opacity:1;transform:translate(-50%,-50%) scale(1)}
 #dmgInd{position:fixed;left:50%;top:50%;width:200px;height:200px;opacity:0;pointer-events:none}#dmgInd::before{content:"";position:absolute;left:50%;top:0;transform:translateX(-50%);border:14px solid transparent;border-bottom:22px solid rgba(255,60,60,.85)}
-#act{position:fixed;left:50%;top:60%;transform:translateX(-50%);display:none;align-items:center;gap:8px;background:rgba(20,5,40,.75);border-radius:10px;padding:6px 12px;font-weight:700;pointer-events:auto}#act.show{display:flex}
+#wuBan{position:fixed;left:50%;top:calc(58px + env(safe-area-inset-top));transform:translateX(-50%);display:none;z-index:12;background:rgba(20,5,40,.85);border:2px solid #5ee0ff;border-radius:14px;padding:7px 16px;font-weight:600;text-align:center;pointer-events:none;white-space:nowrap;font-size:15px}
+#wuBan.show{display:block}#wuBan b{color:#ffd23f}#wuBan small{display:block;font-size:12px;opacity:.8}
+#emw{position:fixed;inset:0;z-index:60;display:none;place-items:center;background:rgba(10,0,25,.45);padding:10px}#emw.show{display:grid}
+.emwIn{width:min(560px,96vw);max-height:88vh;overflow-y:auto;touch-action:pan-y;background:rgba(20,5,40,.95);border:3px solid #ffd23f;border-radius:18px;padding:12px}
+.emwTop{display:flex;justify-content:space-between;align-items:center;font-size:18px;margin-bottom:8px}.emwTop button{border:0;background:rgba(255,255,255,.15);color:#fff;border-radius:10px;width:36px;height:36px;font-size:18px}
+#emwGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.emb{border:0;border-radius:14px;background:rgba(255,255,255,.08);border-bottom:4px solid var(--rc);padding:8px 4px;color:#fff;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer}
+.emb span{font-size:34px;line-height:1.1}.emb small{font-size:12px;font-weight:700}.emb:active{transform:scale(.95)}#emwInfo{font-size:12px;opacity:.75;margin-top:8px;text-align:center}
+@media (max-width:640px){#wuBan{font-size:12px;padding:5px 10px;white-space:normal;width:86vw}}
+#act{position:fixed;z-index:12;left:50%;top:60%;transform:translateX(-50%);display:none;align-items:center;gap:8px;background:rgba(20,5,40,.75);border-radius:10px;padding:6px 12px;font-weight:700;pointer-events:auto}#act.show{display:flex}
 #actKey{background:#fff;color:#1b0b30;border-radius:6px;padding:0 7px}
 #useBar{position:fixed;left:50%;top:66%;transform:translateX(-50%);width:200px;display:none;text-align:center;font-weight:600;font-size:14px}#useBar.show{display:block}
 #useBar .bw{height:8px;background:rgba(255,255,255,.2);border-radius:5px;overflow:hidden}#useFill{height:100%;background:#7dffa8}
@@ -162,7 +171,7 @@ button{font:inherit;color:inherit;cursor:pointer}[hidden]{display:none!important
 .tb{position:fixed;pointer-events:auto;border-radius:50%;border:3px solid rgba(255,255,255,.7);background:rgba(20,5,40,.55);font-weight:700;font-size:14px;display:grid;place-items:center;padding:0}
 .tb.on{background:rgba(255,210,63,.8);color:#1b0b30}
 #tFire{right:26px;bottom:130px;width:84px;height:84px;font-size:16px;background:rgba(255,80,80,.55)}#tJump{right:120px;bottom:100px;width:62px;height:62px}#tAim{right:30px;bottom:228px;width:58px;height:58px}
-#tReload{right:110px;bottom:180px;width:52px;height:52px}#tBuild{right:180px;bottom:120px;width:54px;height:54px}#tMap{right:178px;top:12px;width:46px;height:46px}
+#tReload{right:110px;bottom:180px;width:52px;height:52px}#tEmote{right:26px;bottom:34px;width:54px;height:54px;font-size:26px}#tUse{right:170px;bottom:196px;min-width:112px;height:54px;border-radius:16px;padding:0 12px;background:rgba(255,210,63,.88);color:#1b0b30;border-color:#fff;font-size:15px;display:none}#tUse.show{display:grid}#tUse.on{transform:scale(.94)}#tBuild{right:180px;bottom:120px;width:54px;height:54px}#tMap{right:178px;top:12px;width:46px;height:46px}
 #pieces{position:fixed;right:96px;bottom:250px;display:flex;flex-direction:column;gap:6px;pointer-events:auto}
 #pieces button{width:46px;height:40px;border-radius:9px;border:2px solid rgba(255,255,255,.6);background:rgba(20,5,40,.6);font-weight:700;font-size:12px;padding:0}#pieces button.on{background:#5ee0ff;color:#1b0b30}
 @media (max-width:760px){#mm{width:110px;height:110px}#feed{font-size:12px;max-width:40vw}.slot{width:48px;height:48px}.slot .ic{font-size:18px;line-height:34px}.slot .nm{display:none}#vitals{width:34vw;bottom:76px}#teamList{width:120px}#feed{top:200px}}
@@ -199,7 +208,7 @@ button{font:inherit;color:inherit;cursor:pointer}[hidden]{display:none!important
   <h2 style="font-size:16px;color:#ffd23f">DAILY</h2><div class="grid" id="shopDaily"></div>
   <div id="coinsHead"><h2>BUY ROYALE COINS</h2><div class="sub" style="margin-top:2px">Trade your N Bucks for Royale Coins. 1,000 RC = 10 N Bucks.</div></div><div id="packs"></div>
 </div>
-<div class="panel" id="locker"><h2>LOCKER</h2><div class="lkTabs"><button class="lkTab" data-cat="skin">Skins</button><button class="lkTab" data-cat="pick">Pickaxes</button><button class="lkTab" data-cat="glider">Gliders</button><button class="lkTab" data-cat="trail">Contrails</button></div><div class="grid" id="lkGrid"></div></div>
+<div class="panel" id="locker"><h2>LOCKER</h2><div class="lkTabs"><button class="lkTab" data-cat="skin">Skins</button><button class="lkTab" data-cat="pick">Pickaxes</button><button class="lkTab" data-cat="glider">Gliders</button><button class="lkTab" data-cat="trail">Contrails</button><button class="lkTab" data-cat="emote">Emotes</button></div><div class="grid" id="lkGrid"></div></div>
 <div class="panel" id="bpScreen"><div class="bpTop"><h2 id="bpHead">SEASON 1</h2><div class="spacer"></div><button class="btn" id="bpBuy">GET PREMIUM · <span class="rc">RC</span> 1,000</button></div>
   <div class="sub">Earn XP every match (eliminations, survival time and placement) to climb 30 tiers. Premium unlocks every reward. Tap an item to preview it.</div>
   <div class="rowLbl"><span>⭐ top row: Premium</span><span>· bottom row: Free</span></div><div id="bpRow"></div></div>
@@ -218,6 +227,8 @@ button{font:inherit;color:inherit;cursor:pointer}[hidden]{display:none!important
   <div id="slotsW"><div id="ammo"></div><div id="slots"></div></div>
   <div id="cross"><i class="u"></i><i class="d"></i><i class="l"></i><i class="r"></i><i class="dot"></i></div><div id="hitm"></div><div id="dmgInd"></div><div id="big"></div><div id="stormWarn"></div><div id="scope"></div>
   <div id="revInd"><svg viewBox="0 0 110 110"><circle cx="55" cy="55" r="46" fill="rgba(20,5,40,.55)" stroke="rgba(255,255,255,.25)" stroke-width="8"/><circle id="revArc" cx="55" cy="55" r="46" fill="none" stroke="#ffffff" stroke-width="8" stroke-linecap="round" stroke-dasharray="289" stroke-dashoffset="289" transform="rotate(-90 55 55)"/><path d="M47 27h16v20h20v16H63v20H47V63H27V47h20z" fill="#fff"/></svg><div id="revTxt"></div></div>
+  <div id="wuBan"></div>
+  <div id="emw"><div class="emwIn"><div class="emwTop"><b>😀 EMOTES</b><button id="emwClose">✕</button></div><div id="emwGrid"></div><div id="emwInfo"></div></div></div>
   <div id="act"><span id="actKey">E</span><span id="actTxt"></span></div>
   <div id="useBar"><div id="useTxt"></div><div class="bw"><div id="useFill"></div></div></div>
 </div>
@@ -226,7 +237,7 @@ button{font:inherit;color:inherit;cursor:pointer}[hidden]{display:none!important
 <div id="clickHint">Click to aim · Esc for mouse</div>
 <div id="bigmap"><canvas id="bm" width="900" height="900"></canvas></div>
 <div id="touchUI"><div id="joyZone"></div><div id="lookZone"></div><div id="joyBase"><div id="joyKnob"></div></div>
-  <button class="tb" id="tFire">FIRE</button><button class="tb" id="tJump">JUMP</button><button class="tb" id="tAim">AIM</button><button class="tb" id="tReload">R</button><button class="tb" id="tBuild">🔨</button><button class="tb" id="tMap">🗺️</button>
+  <button class="tb" id="tEmote">😀</button><button class="tb" id="tUse">PICK UP</button><button class="tb" id="tFire">FIRE</button><button class="tb" id="tJump">JUMP</button><button class="tb" id="tAim">AIM</button><button class="tb" id="tReload">R</button><button class="tb" id="tBuild">🔨</button><button class="tb" id="tMap">🗺️</button>
   <div id="pieces"><button data-piece="wall">WALL</button><button data-piece="floor">FLOOR</button><button data-piece="ramp">RAMP</button></div></div>
 <div id="result"><div><div id="resTitle" class="ink"></div><div id="resSub"></div><div id="resStats"></div><button class="btn" id="lobbyBtn">BACK TO LOBBY</button></div></div>
 <div id="toast"></div>
